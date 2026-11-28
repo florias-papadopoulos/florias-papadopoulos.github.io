@@ -5,9 +5,10 @@
      the Ostwind area (static/switzerland/ostwind.json, tools/swiss-map/make_ostwind.py). A place opens a panel at the
      bottom (#ch-place) with the next train from St. Gallen (transport.opendata.ch),
      the forecast there (Open-Meteo), and for hikes the line of the walk (static/switzerland/visitor-routes.json,
-     tools/swiss-map/make_visitor_routes.py). A star puts a place on "My plan".
-   - My plan: the starred places (kept in this browser, localStorage 'ch-plan'), sent as a link (#plan=id,id) that
-     shows only those places; a single place has a link too (#visitors/id).
+     tools/swiss-map/make_visitor_routes.py). A star puts a place on the current plan.
+   - My plans: named plans of starred places (kept in this browser, localStorage 'ch-plans'); one is sent as a link
+     (#plan=id,id&name=...) that shows only those places and can be saved as a new plan; a single place has a link
+     too (#visitors/id).
    The trains from Zurich Airport (drawn stop by stop) and the day passes are built here into the Practical info
    sheet (the document icon, layouts/switzerland/list.html).
    - Now: the next departures from St. Gallen and the weather in St. Gallen (MeteoSwiss).
@@ -129,7 +130,7 @@ async function showVRoute(id, move) {
     if (move && f.length) {
         let w = 180, s = 90, e = -180, n = -90;
         f.forEach((x) => (Array.isArray(x.geometry && x.geometry.coordinates) ? x.geometry.coordinates : []).forEach((c) => { w = Math.min(w, c[0]); e = Math.max(e, c[0]); s = Math.min(s, c[1]); n = Math.max(n, c[1]); }));
-        mapA.fitBounds([[w, s], [e, n]], { padding: cardPad(), maxZoom: 14, bearing: mapA.getBearing(), duration: reduced ? 0 : 1200 });
+        mapA.fitBounds([[w, s], [e, n]], { padding: cardPad(), maxZoom: 15, bearing: mapA.getBearing(), duration: reduced ? 0 : 1200 });
     }
 }
 function clearVRoute() {
@@ -188,7 +189,7 @@ async function placeWeather(p, dd) {
     } catch (e) { dd.textContent = 'not available right now'; }
 }
 
-/* ---- My plan: starred places, kept in this browser; a plan or a place can be sent as a link ---- */
+/* ---- My plans: starred places, kept in this browser; a plan or a place can be sent as a link ---- */
 const PLACE_IDS = new Set(PLACES.map((p) => String(p.id)));
 function planClean(a) {
     const out = new Set();
@@ -199,10 +200,44 @@ function planClean(a) {
     }
     return [...out];
 }
-let plan = [];
-try { plan = planClean(JSON.parse(localStorage.getItem('ch-plan') || '[]')); } catch (e) { plan = []; }
-let sharedPlan = null;   // a plan opened from a link, until it is saved or dismissed
-function savePlan() { try { localStorage.setItem('ch-plan', JSON.stringify(plan)); } catch (e) { /* kept for this visit only */ } }
+/* several plans, each with a name; one is the current plan (the star adds to it); kept in localStorage 'ch-plans' as
+   { cur, plans: [{ name, ids }] } (an old single plan in 'ch-plan' becomes "My plan") */
+const planName = (n) => String(n == null ? '' : n).replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'My plan';
+let plans = [], curPlan = 0, plan = [];
+(function loadPlans() {
+    try {
+        const raw = JSON.parse(localStorage.getItem('ch-plans') || 'null');
+        if (raw && Array.isArray(raw.plans)) plans = raw.plans.slice(0, 20).map((q) => ({ name: planName(q && q.name), ids: planClean(q && q.ids) }));
+        curPlan = Math.min(Math.max(0, Math.floor(Number(raw && raw.cur) || 0)), Math.max(0, plans.length - 1));
+    } catch (e) { plans = []; curPlan = 0; }
+    if (!plans.length) {
+        let old = [];
+        try { old = planClean(JSON.parse(localStorage.getItem('ch-plan') || '[]')); } catch (e) { old = []; }
+        plans = [{ name: 'My plan', ids: old }];
+        curPlan = 0;
+    }
+    plan = plans[curPlan].ids;
+})();
+let sharedPlan = null, sharedName = '';   // a plan opened from a link, until it is saved or dismissed
+function savePlan() {
+    plans[curPlan].ids = plan;
+    try { localStorage.setItem('ch-plans', JSON.stringify({ cur: curPlan, plans })); localStorage.removeItem('ch-plan'); } catch (e) { /* kept for this visit only */ }
+}
+function usePlan(i) {
+    if (!plans[i]) return;
+    curPlan = i;
+    plan = plans[i].ids;
+    savePlan();
+    if (planOnly && !sharedPlan) planOnly = plan.length ? plan.slice() : null;
+    renderPlan();
+    vPlaces();
+}
+function newPlan(name, ids) {
+    if (plans.length >= 20) { toast('Twenty plans at most: delete one first.', 2600); return false; }
+    plans.push({ name: planName(name), ids: planClean(ids || []) });
+    usePlan(plans.length - 1);
+    return true;
+}
 function togglePlan(id) {
     plan = plan.includes(id) ? plan.filter((x) => x !== id) : plan.concat(id);
     savePlan();
@@ -249,33 +284,65 @@ function renderPlan() {
     n.textContent = String(plan.length);
     if (sharedPlan && sharedPlan.length) {
         const sec = el('div', 'ch-v-planbox ch-v-shared');
-        sec.appendChild(el('p', 'ch-v-group', 'A plan sent to you (' + sharedPlan.length + ')'));
+        sec.appendChild(el('p', 'ch-v-group', (sharedName ? '"' + sharedName + '"' : 'A plan') + ', sent to you (' + sharedPlan.length + ')'));
         const ul = el('ol', 'ch-v-list');
         planRows(ul, sharedPlan);
         const acts = el('div', 'ch-v-acts');
-        const save = el('button', 'ch-chip', 'Save to my plan'), no = el('button', 'ch-chip', 'Dismiss');
+        const save = el('button', 'ch-chip', 'Save as a new plan'), no = el('button', 'ch-chip', 'Dismiss');
         save.type = no.type = 'button';
-        save.addEventListener('click', () => { plan = planClean(plan.concat(sharedPlan)); savePlan(); sharedPlan = null; history.replaceState(null, '', location.pathname + '#visitors'); showOnly(plan); toast('Saved in this browser', 2000); });
-        no.addEventListener('click', () => { sharedPlan = null; history.replaceState(null, '', location.pathname + '#visitors'); showOnly(null); });
+        save.addEventListener('click', () => {
+            const ids = sharedPlan, name = sharedName || 'Plan sent to me';
+            sharedPlan = null; sharedName = '';
+            history.replaceState(null, '', location.pathname + '#visitors');
+            if (newPlan(name, ids)) { showOnly(plan); toast('Saved in this browser', 2000); } else renderPlan();
+        });
+        no.addEventListener('click', () => { sharedPlan = null; sharedName = ''; history.replaceState(null, '', location.pathname + '#visitors'); showOnly(null); });
         acts.append(save, no);
         sec.append(ul, acts);
         box.appendChild(sec);
     }
+    // the plans: one button each (the pressed one is the current plan), and a new one
+    const pick = el('div', 'ch-v-plans');
+    plans.forEach((q, i) => {
+        const b = el('button', 'ch-chip' + (i === curPlan ? ' ch-v-cur' : ''), q.name + ' (' + q.ids.length + ')');
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(i === curPlan));
+        b.addEventListener('click', () => usePlan(i));
+        pick.appendChild(b);
+    });
+    const add = el('button', 'ch-chip', '+ New plan');
+    add.type = 'button';
+    add.addEventListener('click', () => { const nm = window.prompt('Name of the new plan:', 'Plan ' + (plans.length + 1)); if (nm !== null) newPlan(nm); });
+    pick.appendChild(add);
+    box.appendChild(pick);
+    const head = el('div', 'ch-v-planhead');
+    const ren = el('button', 'ch-link-btn', 'Rename'), del = el('button', 'ch-link-btn', 'Delete');
+    ren.type = del.type = 'button';
+    ren.addEventListener('click', () => { const nm = window.prompt('New name:', plans[curPlan].name); if (nm !== null) { plans[curPlan].name = planName(nm); savePlan(); renderPlan(); } });
+    del.addEventListener('click', () => {
+        if (!window.confirm('Delete the plan "' + plans[curPlan].name + '"?')) return;
+        plans.splice(curPlan, 1);
+        if (!plans.length) plans = [{ name: 'My plan', ids: [] }];
+        usePlan(0);
+        if (planOnly && !sharedPlan) showOnly(null);
+    });
+    head.append(el('strong', null, plans[curPlan].name), ren, del);
+    box.appendChild(head);
     if (!plan.length) {
-        if (!sharedPlan) box.appendChild(el('p', 'ch-ly-note', 'Your plan is empty. Open a place and tap \u2606 Add to my plan: it collects here, with a gold ring on the map. The plan stays in this browser, and you can send it to someone as a link.'));
+        box.appendChild(el('p', 'ch-ly-note', 'This plan is empty. Open a place and tap ☆ Add to "' + plans[curPlan].name + '": it collects here, with a gold ring on the map. Plans stay in this browser, and you can send one to someone as a link.'));
         return;
     }
     const ul = el('ol', 'ch-v-list');
     planRows(ul, plan);
     const acts = el('div', 'ch-v-acts');
     const only = !!planOnly;
-    const show = el('button', 'ch-chip', only ? 'Show all places to add more' : 'Only these on the map'), send = el('button', 'ch-chip', 'Send as a link'), clear = el('button', 'ch-chip', 'Clear');
+    const show = el('button', 'ch-chip', only ? 'Show all places to add more' : 'Only these on the map'), send = el('button', 'ch-chip', 'Send as a link'), clear = el('button', 'ch-chip', 'Empty it');
     show.type = send.type = clear.type = 'button';
     show.addEventListener('click', () => { if (only) showOnly(null); else { showOnly(plan); fitPlaces(plan); } });
-    send.addEventListener('click', () => shareLink(pageUrl() + '#plan=' + plan.join(','), 'My plan in Switzerland'));
-    clear.addEventListener('click', () => { if (window.confirm('Remove all places from your plan?')) { plan = []; savePlan(); showOnly(null); } });
+    send.addEventListener('click', () => shareLink(pageUrl() + '#plan=' + plan.join(',') + '&name=' + encodeURIComponent(plans[curPlan].name), plans[curPlan].name));
+    clear.addEventListener('click', () => { if (window.confirm('Remove all places from "' + plans[curPlan].name + '"?')) { plan = []; savePlan(); showOnly(null); } });
     acts.append(show, send, clear);
-    box.append(ul, acts, el('p', 'ch-ly-note', 'Kept in this browser. "Send as a link" opens the same plan for someone else, who can save it too.'));
+    box.append(ul, acts, el('p', 'ch-ly-note', 'Kept in this browser. "Send as a link" opens this plan for someone else, who can save it too.'));
 }
 
 /* ---- a place's panel: at the bottom, under its path; all it needs on one screen ---- */
@@ -347,9 +414,9 @@ function guestCard(i, move) {
         acts.appendChild(t);
     }
     const star = el('button', 'ch-chip ch-v-star');
-    const paint = () => { const on = plan.includes(id); star.textContent = on ? '★ In my plan' : '☆ Add to my plan'; star.classList.toggle('ch-v-starred', on); };
+    const paint = () => { const on = plan.includes(id); star.textContent = (on ? '★ In ' : '☆ Add to ') + plans[curPlan].name; star.classList.toggle('ch-v-starred', on); };
     star.type = 'button'; paint();
-    star.addEventListener('click', () => { togglePlan(id); paint(); toast(plan.includes(id) ? 'Added to My plan (a tab in Visitors)' : 'Removed from My plan', 2200); });
+    star.addEventListener('click', () => { togglePlan(id); paint(); toast((plan.includes(id) ? 'Added to "' : 'Removed from "') + plans[curPlan].name + '" (My plans)', 2200); });
     const link = el('button', 'ch-chip', 'Share');
     link.type = 'button'; link.title = 'Send a link to this place';
     link.addEventListener('click', () => shareLink(pageUrl() + '#visitors/' + id, String(p.name)));
@@ -395,7 +462,7 @@ function guestCard(i, move) {
     if (move && !LINES.has(id)) {
         // an offset, not padding: a flight's padding would stay on the map and add to every later fit
         const pd = cardPad();
-        mapA.flyTo({ center: [+p.lon, +p.lat], zoom: Math.max(mapA.getZoom(), 13), offset: [(pd.left - pd.right) / 2, (pd.top - pd.bottom) / 2], duration: reduced ? 0 : 1400, essential: true });
+        mapA.flyTo({ center: [+p.lon, +p.lat], zoom: 14.2, offset: [(pd.left - pd.right) / 2, (pd.top - pd.bottom) / 2], duration: reduced ? 0 : 1400, essential: true });
     }
     return true;
 }
@@ -639,11 +706,12 @@ function wireVisitors() {
     // The pins are on from the start and stay until turned off. Links: #visitors/<place> opens that place's panel,
     // #plan=<place>,<place> offers a plan someone sent.
     const h = location.hash;
-    const one = /^#visitors\/([a-z0-9]{1,24})$/.exec(h), sent = /^#plan=([a-z0-9,]{1,1600})$/.exec(h);
+    const one = /^#visitors\/([a-z0-9]{1,24})$/.exec(h), sent = /^#plan=([a-z0-9,]{1,1600})(?:&name=([A-Za-z0-9%._~!*'()-]{1,240}))?$/.exec(h);
     if (sent) {
         // a plan link with no known place in it is dropped at once, so the address keeps following the map
         const c = planClean(sent[1].split(','));
         sharedPlan = c.length ? c : null;
+        try { sharedName = sent[2] ? planName(decodeURIComponent(sent[2])) : ''; } catch (e) { sharedName = ''; }
         planOnly = sharedPlan ? sharedPlan.slice() : null;
         if (!sharedPlan) history.replaceState(null, '', location.pathname + '#visitors');
         renderPlan(); vPlaces(); vTab('plan');

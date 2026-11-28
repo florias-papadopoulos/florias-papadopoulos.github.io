@@ -42,7 +42,7 @@ function onClick(e) {
     }
     // a place's pin (small from afar, so a little room around the finger)
     const gp = mapA.getLayer('guests-dot') ? mapA.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: visible(['guests-dot']) }) : [];
-    if (gp.length && guestCard(gp[0].properties.i)) { hiCanton(''); return; }
+    if (gp.length && guestCard(gp[0].properties.i, true)) { hiCanton(''); return; }   // straight in close, or the whole trail
     const peaks = mapA.queryRenderedFeatures(e.point, { layers: visible(PEAK_LAYERS.concat('peaks-hit')) });
     if (peaks.length) {
         const p = peaks[0].properties;
