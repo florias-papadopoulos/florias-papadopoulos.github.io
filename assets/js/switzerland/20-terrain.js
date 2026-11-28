@@ -100,7 +100,7 @@ async function set3D(on, opts) {
         try { seen = localStorage.getItem('ch-3d-hint') === '1'; localStorage.setItem('ch-3d-hint', '1'); } catch (e) { /* no storage */ }
         if (!seen) toast(matchMedia('(pointer: coarse)').matches
             ? 'Drag to move. Two fingers: pinch to zoom, turn to rotate, slide up or down to tilt.'
-            : 'Drag to move. Right-drag or Ctrl+drag to turn and tilt. Or use the buttons on the right.', 6000);
+            : 'Drag to move. Right-drag, Ctrl+drag or Shift with a two-finger swipe on a touchpad to turn and tilt. Or use the buttons on the right.', 6000);
     } else {
         threeD = false;
         btn.setAttribute('aria-pressed', 'false');
@@ -121,7 +121,35 @@ modes['3d'] = { on: () => threeD, off: () => set3D(false) };
 function pad(turn, tilt) {
     mapA.easeTo({ bearing: mapA.getBearing() + turn, pitch: clamp(mapA.getPitch() + tilt, 0, 80), duration: reduced ? 0 : 450 });
 }
+/* Touchpads: Shift and a two-finger swipe turns the map (sideways) and tilts it (up and down), in every browser;
+   in Safari on a Mac the touchpad's two-finger rotate turns it too (Safari alone tells pages about that gesture).
+   A plain swipe or pinch still zooms as before. */
+function wireTouchpad() {
+    const box = mapA.getCanvasContainer();
+    // before MapLibre's own wheel zoom (capture), and only with Shift held
+    box.addEventListener('wheel', (e) => {
+        if (!e.shiftKey || e.ctrlKey) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+        // a mouse wheel with Shift scrolls sideways in most browsers: that turns the map, as a sideways swipe does
+        const dx = e.deltaX * k, dy = e.deltaY * k;
+        mapA.jumpTo({ bearing: mapA.getBearing() + clamp(dx, -60, 60) * 0.3, pitch: clamp(mapA.getPitch() - clamp(dy, -60, 60) * 0.15, 0, 80) }, { originalEvent: e });
+    }, { passive: false, capture: true });
+    // Safari's gesture events: on a Mac's touchpad only (on iPhones and iPads MapLibre turns the map with the fingers)
+    if (!('GestureEvent' in window) || navigator.maxTouchPoints > 0) return;
+    let start = null;
+    box.addEventListener('gesturestart', (e) => { start = mapA.getBearing(); e.preventDefault(); });
+    box.addEventListener('gesturechange', (e) => {
+        if (start === null) return;
+        e.preventDefault();
+        // a small twist is part of a pinch, not a turn
+        if (Math.abs(e.rotation) > 4) mapA.jumpTo({ bearing: start - e.rotation }, { originalEvent: e });
+    });
+    box.addEventListener('gestureend', () => { start = null; });
+}
 function wireTerrain() {
+    wireTouchpad();
     $('ch-3d').addEventListener('click', () => set3D(!threeD));
     $('ch-pad-left').addEventListener('click', () => pad(-30, 0));
     // back to the whole country, as the page opens (seen from straight above, facing north; 3D stays on)
