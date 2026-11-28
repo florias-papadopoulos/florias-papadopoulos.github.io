@@ -1,10 +1,12 @@
-/* Part 80: the panels know when to step aside. While the map moves (a drag, a zoom, a flight to a search result or a
-   glacier) the panels and corner buttons fade out, and they come back half a second after it stops. The docks in use
-   (year, route), the map controls and messages stay. Styles: body.ch-hud-off in switzerland.css. */
+/* Part 80: the panels know when to step aside. While the visitor moves the map by hand (a drag, a pinch, the wheel)
+   the panels and corner buttons fade out, and they come back half a second after it stops. A move the page makes
+   itself (the 3D pad's buttons, zoom, home, a flight to a place) leaves them in place, so the next press finds
+   them. The docks in use (year, route) and messages stay. Styles: body.ch-hud-off in switzerland.css. */
 let hudTimer = null;
 function hud(off) { document.body.classList.toggle('ch-hud-off', off); }
 function wireHud() {
-    mapA.on('movestart', () => {
+    mapA.on('movestart', (e) => {
+        if (!e.originalEvent) return;   // not a hand on the map: a button or a flight
         clearTimeout(hudTimer);
         // a short wait, so a tap or a nudge does not make the panels flicker
         hudTimer = setTimeout(() => hud(true), 180);

@@ -22,10 +22,10 @@ function oldProtocol() {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const bmp = await createImageBitmap(await res.blob());
         await borderAsk;
-        if (!borderRings) return { data: bmp };
+        // without the border, or in a browser without OffscreenCanvas: the whole tile
+        if (!borderRings || typeof OffscreenCanvas === 'undefined') return { data: bmp };
         const c = new OffscreenCanvas(256, 256), g = c.getContext('2d'), n = 2 ** z;
-        g.drawImage(bmp, 0, 0, 256, 256);
-        bmp.close();
+        try { g.drawImage(bmp, 0, 0, 256, 256); } finally { bmp.close(); }
         // keep only what lies inside Switzerland
         g.globalCompositeOperation = 'destination-in';
         g.beginPath();

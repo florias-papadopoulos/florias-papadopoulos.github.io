@@ -9,7 +9,7 @@ can call another's. Check after a change: `cat assets/js/switzerland/[0-9]*.js >
 | 00-core | constants, shared state, helpers (cards' small builders, LV95 formulas), the first map's style, start(), the four base maps (Map: swisstopo's light base map from static/switzerland/lightbase.json; Topo: the national map), the modes (one at a time), the left sheets, the map controls |
 | 10-compare | Then and now (a second map with an old national map, clipped at the divider) |
 | 20-terrain | 3D (swisstopo terrain, made by terrain-worker.js); the Sun feature was removed (kept in __NotOnline/switzerland-sun) |
-| 30-layers | the Layers panel: Visitor places, summits, trails, slopes, ski and snowshoe routes, glaciers (with Go to), avalanche bulletin (SLF); the credits under the title |
+| 30-layers | the Layers panel: Places to go, summits, trails, slopes, ski and snowshoe routes, glaciers (with Go to), avalanche bulletin (SLF); the credits under the title |
 | 40-cards | what a tap shows: route point, visitors' place, summit, cave, airport, weather station, avalanche region, canton |
 | 50-profile | Route: up to three routes along trails between the tapped points (BRouter, OpenStreetMap data), coloured by difficulty like the trail signs, official closures (ASTRA via api3) flagged; the chosen route's heights, distance, climb and DIN 33466 walking time; the straight line (swisstopo profile) when BRouter cannot answer |
 | 60-live | Weather now (MeteoSwiss stations, a station's 10-minute values on a tap), snow cover from space (NASA GIBS, recoloured through chsnow://) and the nearest public transport stop on summit and cave cards |

@@ -9,9 +9,9 @@
    square corners, no shadows, titles in spaced capitals, tick boxes for the kinds (the rules at the end of this file) */
 html[data-side="travel"] {
     --ch-ink: #1d1d1b; --ch-quiet: #5c5c57; --ch-faint: #a3a39c; --ch-red: #d52b1e; --ch-red-dark: #b3241a;
-    --ch-tint: #fbe3dd; --ch-hover: #f1f1ec; --ch-line: #1d1d1b; --ch-card: #fbfbf7;
-    --ch-paper: #fbfbf7; --ch-blue: #1f3a68; --ch-frame: 1.5px solid #1d1d1b;
-    --ch-shadow: 0 2px 10px rgba(15, 23, 42, .14), 0 1px 2px rgba(15, 23, 42, .08);
+    --ch-tint: #fbe3dd; --ch-hover: #f5efe2; --ch-line: #e4dccb; --ch-card: #fffdf8;
+    --ch-paper: #fffdf8; --ch-blue: #1f3a68; --ch-frame: 1px solid #e4dccb;
+    --ch-shadow: 0 14px 36px rgba(60, 40, 10, .16), 0 2px 6px rgba(60, 40, 10, .08);
     --ch-edge: 12px; --ch-gap: 10px;
     --ch-bases-w: 236px;   /* the maps panel and its margin */
     --ch-ctrl-w: 184px;    /* the control strip and its margin */
@@ -223,7 +223,7 @@ a.ch-icon-btn:hover { color: #c13584; }
 .ch-gate .ch-consent { position: relative; }
 .ch-asking .ch-panel, .ch-asking .ch-col, .ch-asking .ch-stage { visibility: hidden; }
 
-/* ---------- the panels step aside while the map moves (part 80); the docks, the controls and messages stay ---------- */
+/* ---------- the panels and controls step aside while the map is moved by hand (part 80); the docks in use and messages stay ---------- */
 .ch-panel, .ch-col, html[data-side="travel"] .corner-btn, .ch-app .maplibregl-ctrl-scale { transition: opacity .25s ease; }
 body.ch-hud-off :is(.ch-col, .ch-col > *, .ch-bases, .ch-pad, .corner-btn), body.ch-hud-off .ch-app .maplibregl-ctrl-scale { opacity: 0; pointer-events: none; }
 body.ch-hud-off .ch-col > * { pointer-events: none; }
@@ -249,6 +249,7 @@ body.ch-hud-off .ch-col > * { pointer-events: none; }
     .ch-pad svg { width: 18px; height: 18px; }
     /* Then and now's year: one slim line */
     .ch-app .ch-years { padding: 4px 10px; gap: 8px; }
+    .ch-app .ch-years .ch-grip { display: none; }   /* one line: nothing to drag */
     .ch-years label { font-size: 12px; }
     .ch-years output { min-width: 2.6em; font-size: 15px; }
     .ch-tool-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -276,7 +277,7 @@ body.ch-hud-off .ch-col > * { pointer-events: none; }
     .ch-app .ch-place.ch-small { max-height: 112px; overflow: hidden; }
     /* what is cut off fades out, so the small panel ends softly (More shows the rest) */
     .ch-app .ch-place.ch-small::after { content: ""; position: sticky; bottom: -12px; display: block; height: 28px; margin: -28px -14px -12px;
-        background: linear-gradient(rgba(251, 251, 247, 0), var(--ch-paper)); pointer-events: none; }
+        background: linear-gradient(rgba(255, 253, 248, 0), var(--ch-paper)); pointer-events: none; }
 }
 .ch-card-line { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ch-quiet); }
 /* the Visitors sheet (part 62) */
@@ -375,12 +376,15 @@ body.ch-hud-off .ch-col > * { pointer-events: none; }
     .ch-app:has(#ch-card:not([hidden])) .ch-place { right: 356px; }
 }
 .ch-place .ch-close { position: absolute; top: 8px; right: 8px; z-index: 3; }
-.ch-place .ch-min { position: absolute; z-index: 3; top: 9px; right: 44px; display: inline-flex; align-items: center; gap: 3px; height: 28px; padding: 0 8px 0 10px;
-    border: var(--ch-frame); background: var(--ch-paper); color: var(--ch-ink); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.ch-place .ch-hide { position: absolute; z-index: 3; top: 8px; right: 42px; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; background: none; color: var(--ch-quiet); cursor: pointer; }
+.ch-place .ch-hide:hover { background: var(--ch-hover); color: var(--ch-ink); }
+.ch-place .ch-hide svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.ch-place .ch-min { position: absolute; z-index: 3; top: 9px; right: 78px; display: inline-flex; align-items: center; gap: 3px; height: 28px; padding: 0 8px 0 10px;
+    border: var(--ch-frame); border-radius: 8px; background: #fff; color: var(--ch-ink); font-size: 12.5px; font-weight: 700; cursor: pointer; }
 .ch-place .ch-min:hover { background: var(--ch-hover); }
 .ch-place .ch-min svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .ch-place:not(.ch-small) .ch-min svg { transform: rotate(180deg); }
-.ch-place .ch-pl-kinds, .ch-place .ch-pl-name { margin-right: 120px; }
+.ch-place .ch-pl-kinds, .ch-place .ch-pl-name { margin-right: 154px; }
 .ch-pl-photo { display: block; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; margin: 0 0 10px; border-radius: 10px; background: var(--ch-hover); }
 .ch-pl-kinds { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 32px 2px 0; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ch-quiet); }
 .ch-pl-kinds span { display: inline-flex; align-items: center; gap: 5px; }
@@ -411,38 +415,42 @@ body.ch-hud-off .ch-col > * { pointer-events: none; }
 .ch-v-only { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; padding: 6px 8px; border-radius: 8px; background: #fffbeb; font-size: 12.5px; }
 .ch-v-only .ch-chip { height: 26px; font-size: 12px; }
 
-/* ---------- the legend-box look (owner's choice 4, 2026-11-28): every panel framed like a printed map's legend ---------- */
-.ch-app .ch-panel, .ch-app :is(.ch-sheet, .ch-card, .ch-dock, .ch-place) { border-radius: 0; box-shadow: none; border: var(--ch-frame); }
-#ch-visitors > .ch-facts-head { margin: -12px -14px 10px; padding: 8px 14px; border-bottom: var(--ch-frame); }
-.ch-v-tabs { padding: 0; border: var(--ch-frame); border-radius: 0; background: none; }
-.ch-v-tabs .ch-v-tab { border-radius: 0; border-right: var(--ch-frame); }
-.ch-v-tabs .ch-v-tab:last-child { border-right: 0; }
-.ch-v-tabs .ch-v-tab[aria-selected="true"] { background: var(--ch-ink); color: #fff; box-shadow: none; }
-/* the kinds and the time groups as tick boxes in two columns */
+/* ---------- the paper-cards look (owner's choice 2, round four, 2026-11-28): warm white cards lifted off the map by a
+   soft long shadow, like cards laid on a table; no frames or lines, space and weight group things; the pictograms stay.
+   (It replaced the legend-box look, whose black frames felt boxed.) ---------- */
+.ch-app .ch-panel, .ch-app :is(.ch-sheet, .ch-card, .ch-dock, .ch-place) { border: 0; border-radius: 14px; box-shadow: var(--ch-shadow); }
+#ch-visitors > .ch-facts-head { margin: 0 0 8px; }
+/* the tabs: words on a pale rule, the chosen one underlined in red */
+.ch-v-tabs { padding: 0; border: 0; border-radius: 0; background: none; }
+.ch-v-tabs .ch-v-tab { border-radius: 0; border-bottom: 2px solid #ece6d8; }
+.ch-v-tabs .ch-v-tab[aria-selected="true"] { background: none; color: var(--ch-ink); box-shadow: none; border-bottom: 3px solid var(--ch-red); }
+/* the kinds and the time groups as round ticks in two columns */
 .ch-v-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
 .ch-v-kind { height: 24px; padding: 0; border: 0; border-radius: 0; background: none; justify-content: flex-start; font-weight: 500; }
-.ch-v-kind::before { content: ""; flex: none; width: 12px; height: 12px; margin-right: 2px; border: var(--ch-frame); }
+.ch-v-kind::before { content: ""; flex: none; width: 12px; height: 12px; margin-right: 2px; border: 1.5px solid #b9b2a3; border-radius: 50%; }
 .ch-v-kind[aria-pressed="true"] { border: 0; }
-.ch-v-kind[aria-pressed="true"]::before { background: var(--ch-ink); box-shadow: inset 0 0 0 2px #fff; }
+.ch-v-kind[aria-pressed="true"]::before { background: var(--ch-red); border-color: var(--ch-red); }
 .ch-v-kind[aria-pressed="false"] { opacity: 1; }
 .ch-v-kind:hover { border: 0; }
 .ch-v-kind.ch-v-time { padding: 0; }
 .ch-v-rain[aria-pressed="true"] { background: none; }
-#ch-v-times { margin-top: 2px; padding-top: 6px; border-top: 1px dashed var(--ch-ink); }
-.ch-v-group { color: var(--ch-ink); border-bottom: 1px solid var(--ch-ink); padding-bottom: 2px; letter-spacing: .14em; }
-.ch-v-btn { border-radius: 0; border-bottom: 1px dotted #b5b5ad; }
-.ch-pl-stats li { background: none; border: 1px solid var(--ch-ink); border-radius: 0; }
-.ch-pl-facts { border-top: var(--ch-frame); }
-.ch-app .ch-chip, .ch-v-ticket, .ch-v-planbox, .ch-v-only { border-radius: 0; border-color: var(--ch-ink); }
-.ch-icons, .ch-tools, .ch-tool, .ch-icon-btn, .ch-bases .ch-base, .ch-base::after, .ch-base img { border-radius: 0; }
-/* the frames make the boxes a little bigger: on phones the 3D pad keeps clear of the maps panel */
-@media (max-width: 900px) { .ch-app .maplibregl-ctrl.ch-pad { margin-bottom: 10px; } }
-/* the corner buttons (home, the Lab) in the same framed look on this page */
-html[data-side="travel"] .corner-btn { border-radius: 0; border: 1.5px solid #1d1d1b; box-shadow: none; background: #fff; color: #1d1d1b; }
-html[data-side="travel"] .corner-btn:hover { transform: none; background: #f3f3f0; }
+#ch-v-times { margin-top: 4px; padding-top: 6px; }
+.ch-v-group { margin-top: 14px; color: #8a8170; letter-spacing: .12em; }
+.ch-v-btn { border-radius: 8px; }
+.ch-pl-stats li { background: #f5efe2; border: 0; border-radius: 10px; }
+.ch-app .ch-chip, .ch-v-planbox, .ch-v-only { border-radius: 10px; border-color: #e4dccb; }
+.ch-app .ch-chip { background: #fff; }
+.ch-icons, .ch-tools, .ch-tool, .ch-icon-btn, .ch-bases .ch-base, .ch-base img { border-radius: 10px; }
+.ch-base::after { border-radius: 10px; }
+/* the corner buttons (home, the Lab) as small cards too */
+html[data-side="travel"] .corner-btn { border: 0; border-radius: 12px; background: var(--ch-paper); color: var(--ch-ink); box-shadow: 0 8px 20px rgba(60, 40, 10, .14), 0 1px 3px rgba(60, 40, 10, .08); }
+html[data-side="travel"] .corner-btn:hover { transform: none; background: #f5efe2; }
 /* My plans: one button a plan (the current one dark), the current plan's name with Rename and Delete */
 .ch-v-plans { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .ch-v-plans .ch-chip { height: 28px; font-size: 12.5px; }
 .ch-v-plans .ch-v-cur { background: var(--ch-ink); border-color: var(--ch-ink); color: #fff; }
 .ch-v-planhead { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 6px; padding-bottom: 3px; border-bottom: var(--ch-frame); }
 .ch-v-planhead strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: .06em; text-transform: uppercase; font-size: 12.5px; }
+/* the Only "<plan>" switch: a long plan name is cut with an ellipsis */
+#ch-v-onlyplan-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-v-owrow:has(input:disabled) { opacity: .5; }

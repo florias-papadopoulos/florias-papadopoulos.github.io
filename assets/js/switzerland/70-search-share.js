@@ -83,7 +83,7 @@ function writeHash() {
     hashTimer = setTimeout(() => {
         const c = mapA.getCenter();
         const h = '#' + c.lat.toFixed(5) + ',' + c.lng.toFixed(5) + ',' + mapA.getZoom().toFixed(2) + ',' +
-                  Math.round(mapA.getBearing()) + ',' + Math.round(mapA.getPitch()) + ',' + base + (threeD ? ',3d' : '') + (visitorsOn ? ',v' : '');
+                  Math.round(mapA.getBearing()) + ',' + Math.round(mapA.getPitch()) + ',' + (typeof baseBeforeTime === 'string' ? baseBeforeTime : base) + (threeD ? ',3d' : '') + (visitorsOn ? ',v' : '');
         if (h !== location.hash) history.replaceState(null, '', location.pathname + location.search + h);
     }, 400);
 }

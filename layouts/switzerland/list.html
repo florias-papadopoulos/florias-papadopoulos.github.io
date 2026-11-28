@@ -90,7 +90,7 @@
                 {{- end }}
             </ul>
             <h2>Sources</h2>
-            <p class="ch-facts-src">Maps, terrain, names and heights: <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener noreferrer">swisstopo</a>. Avalanche bulletin: <a href="https://www.slf.ch/" target="_blank" rel="noopener noreferrer">WSL Institute for Snow and Avalanche Research SLF</a> (CC BY 4.0). Weather: <a href="https://www.meteoswiss.admin.ch/" target="_blank" rel="noopener noreferrer">MeteoSwiss</a> (CC BY 4.0). Public transport stops: Federal Office of Transport (through swisstopo). Temperature and cloud cover now, and the forecast at the Visitors places: MeteoSwiss model ICON-CH1 and others through <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (CC BY 4.0). Snow cover from space: imagery from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS). Routes along trails: <a href="https://brouter.de/" target="_blank" rel="noopener noreferrer">BRouter</a> with map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors (ODbL); trail closures: Federal Roads Office ASTRA (through swisstopo). Ostwind area: SBB open data (Tarifverbundkarte) and swisstopo. Pictograms: Maki by Mapbox (CC0). Trains: SBB timetable through <a href="https://transport.opendata.ch/" target="_blank" rel="noopener noreferrer">transport.opendata.ch</a>. Facts checked against two sources each: {{ range $i, $s := $d.sources }}{{ if $i }}, {{ end }}<a href="{{ $s.url }}" target="_blank" rel="noopener noreferrer">{{ $s.name }}</a>{{ end }}.</p>
+            <p class="ch-facts-src">Maps, terrain, names and heights: <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener noreferrer">swisstopo</a>. Avalanche bulletin: <a href="https://www.slf.ch/" target="_blank" rel="noopener noreferrer">WSL Institute for Snow and Avalanche Research SLF</a> (CC BY 4.0). Weather: <a href="https://www.meteoswiss.admin.ch/" target="_blank" rel="noopener noreferrer">MeteoSwiss</a> (CC BY 4.0). Public transport stops: Federal Office of Transport (through swisstopo). Temperature and cloud cover now, and the forecast at the places of Places to go: MeteoSwiss model ICON-CH1 and others through <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (CC BY 4.0). Snow cover from space: imagery from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS). Routes along trails: <a href="https://brouter.de/" target="_blank" rel="noopener noreferrer">BRouter</a> with map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors (ODbL); trail closures: Federal Roads Office ASTRA (through swisstopo). Ostwind area: SBB open data (Tarifverbundkarte) and swisstopo. Pictograms: Maki by Mapbox (CC0). Trains: SBB timetable through <a href="https://transport.opendata.ch/" target="_blank" rel="noopener noreferrer">transport.opendata.ch</a>. Facts checked against two sources each: {{ range $i, $s := $d.sources }}{{ if $i }}, {{ end }}<a href="{{ $s.url }}" target="_blank" rel="noopener noreferrer">{{ $s.name }}</a>{{ end }}.</p>
             <p class="ch-facts-src"><a href="{{ "privacy/" | relURL }}">Privacy</a>: what this map loads from whom. <button type="button" class="ch-link-btn" id="ch-forget">Forget my choice</button> to be asked again before the maps load.</p>
         </section>
         <section class="ch-panel ch-sheet ch-layers" id="ch-layers" hidden aria-labelledby="ch-layers-h">
@@ -123,6 +123,7 @@
                 <div class="ch-v-kinds" id="ch-v-kinds" role="group" aria-label="Kinds of places shown"></div>
                 <div class="ch-v-kinds" id="ch-v-times" role="group" aria-label="How far from St. Gallen"></div>
                 <label class="ch-ly-row ch-v-owrow"><span class="ch-ly-name">Places on the map</span><input type="checkbox" id="ch-v-pins" checked></label>
+                <label class="ch-ly-row ch-v-owrow"><span class="ch-ly-name" id="ch-v-onlyplan-name">Only my plan</span><input type="checkbox" id="ch-v-onlyplan"></label>
                 <label class="ch-ly-row ch-v-owrow"><span class="ch-ly-name" id="ch-v-open-name">Open this month</span><input type="checkbox" id="ch-v-open"></label>
                 <label class="ch-ly-row ch-v-owrow"><span class="ch-v-key"></span><span class="ch-ly-name">Ostwind area on the map</span><input type="checkbox" id="ch-v-ostwind"></label>
                 <ol class="ch-v-list" id="ch-v-places"></ol>
@@ -163,6 +164,7 @@
         {{- end }}
     </div>
     <section class="ch-panel ch-dock ch-place" id="ch-place" hidden aria-live="polite" aria-label="Place">
+        <button type="button" class="ch-hide" id="ch-place-hide" title="Hide the panel and keep the path: tap the path or the pin to open it again" aria-label="Hide the panel, keep the path on the map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18h12"/></svg></button>
         <button type="button" class="ch-min" id="ch-place-min" aria-expanded="false" title="Show all the details"><span>More</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
         <button type="button" class="ch-close" id="ch-place-close" aria-label="Close">×</button>
         <div id="ch-place-body"></div>
@@ -201,8 +203,8 @@
     <div class="ch-panel ch-pad maplibregl-ctrl" id="ch-pad" role="group" aria-label="Map controls">
         <div class="ch-pad-row ch-pad-3d" hidden>
             <button type="button" id="ch-pad-left" title="Turn left" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5V3"/><path d="M5.5 7A8 8 0 1 1 4 12"/></svg></button>
-            <button type="button" id="ch-pad-up" title="Tilt more" aria-label="Tilt more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
-            <button type="button" id="ch-pad-down" title="Tilt less" aria-label="Tilt less"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+            <button type="button" id="ch-pad-up" title="Tilt less: towards the view from above" aria-label="Tilt less"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+            <button type="button" id="ch-pad-down" title="Tilt more: towards the horizon" aria-label="Tilt more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
             <button type="button" id="ch-pad-right" title="Turn right" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7h4V3"/><path d="M18.5 7A8 8 0 1 0 20 12"/></svg></button>
         </div>
         <div class="ch-pad-row">

@@ -16,6 +16,7 @@ let cardKey = '', nextKey = '';   /* the card shown now; the one the tap being h
 function again(key) {
     if (!$('ch-card').hidden && cardKey === key) { closeCard(); return true; }
     nextKey = key;
+    queueMicrotask(() => { nextKey = ''; });   // only a card opened by this same tap takes it
     return false;
 }
 function closeCard() {
@@ -37,7 +38,8 @@ function onHover(e) {
 function hoverCheck(e) {
     const box = [[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]];   // the pins' tap area, as in onClick
     const hit = mapA.queryRenderedFeatures(e.point, { layers: visible(PEAK_LAYERS.concat('peaks-hit', 'airports', 'caves', 'wx-dots')) }).length ||
-                mapA.queryRenderedFeatures(box, { layers: visible(['guests-dot']) }).length;
+                mapA.queryRenderedFeatures(box, { layers: visible(['guests-dot']) }).length ||
+                (placeNow >= 0 && $('ch-place').hidden && mapA.queryRenderedFeatures(box, { layers: visible(['vroute-case']) }).length);
     mapA.getCanvas().style.cursor = hit ? 'pointer' : '';
 }
 function onClick(e) {
@@ -54,10 +56,13 @@ function onClick(e) {
     // a place's pin (small from afar, so a little room around the finger)
     const gp = mapA.getLayer('guests-dot') ? mapA.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: visible(['guests-dot']) }) : [];
     if (gp.length) {
-        // a second tap on the pin whose panel is open closes it
-        if (+gp[0].properties.i === placeNow && !$('ch-place').hidden) { closePlace(); return; }
+        // a second tap on the pin whose panel is open closes it; on the pin of a hidden panel, opens it again
+        if (+gp[0].properties.i === placeNow) { if (!unhidePlace()) closePlace(); return; }
         if (guestCard(gp[0].properties.i, true)) { hiCanton(''); return; }   // straight in close, or the whole trail
     }
+    // the path of a place whose panel is hidden: a tap on it opens the panel again
+    if (placeNow >= 0 && $('ch-place').hidden && mapA.getLayer('vroute-case') &&
+        mapA.queryRenderedFeatures([[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: visible(['vroute-case', 'vroute-fill']) }).length) { unhidePlace(); return; }
     const peaks = mapA.queryRenderedFeatures(e.point, { layers: visible(PEAK_LAYERS.concat('peaks-hit')) });
     if (peaks.length) {
         const p = peaks[0].properties;
@@ -113,8 +118,11 @@ function onClick(e) {
     }
     if (layerOn.avalanche && avalanche) {
         const a = mapA.queryRenderedFeatures(e.point, { layers: ['avalanche'] });
-        if (a.length && again('aval:' + a[0].properties.i)) return;
-        if (a.length && avalancheCard(a[0].properties.i)) { hiCanton(''); return; }
+        if (a.length) {
+            if (again('aval:' + a[0].properties.i)) return;
+            if (avalancheCard(a[0].properties.i)) { hiCanton(''); return; }
+            nextKey = '';   // no card for that region: the canton below must not take its key
+        }
     }
     // cantons only from afar: closer in, a tap on the ground is just moving around (it closes a card, nothing more)
     const c = mapA.getZoom() < CANTON_TAP_ZOOM ? cantonAt(e.point) : null;

@@ -176,11 +176,13 @@ guests:
   # gives its colour). Six kinds, chosen by the site's owner on 2026-11-28.
   kinds:
     # colours: the inks of the national map (owner's choice A, 2026-11-28): forest green, rock brown, glacier blue,
-    # the flag red, black, lake blue
+    # the flag red, black, lake blue; and an orange for easy days out (animals and the easy, fun places were one kind
+    # until 2026-11-28, split at the owner's wish)
     - { id: walk, name: "Walks", short: "Walks", colour: "#3d7a35" }
     - { id: hike, name: "Mountain hikes", short: "Hikes", colour: "#8c5a2b" }
     - { id: winter, name: "Winter", short: "Winter", colour: "#4a8fc4" }
-    - { id: family, name: "Animals and family", short: "Family", colour: "#d52b1e" }
+    - { id: animals, name: "Animals", short: "Animals", colour: "#d52b1e" }
+    - { id: fun, name: "Easy and fun", short: "Fun", colour: "#d97a00" }
     - { id: culture, name: "Culture and museums", short: "Culture", colour: "#1d1d1b" }
     - { id: water, name: "Lakes and water", short: "Water", colour: "#1f6fb2" }
   # getting here (SBB timetable through transport.opendata.ch, checked 2026-11-28 for a Tuesday morning)
@@ -287,7 +289,7 @@ guests:
     - id: wildpark
       mins: 27
       stop: "St. Gallen, Sonne"
-      kinds: [family, winter]
+      kinds: [animals, winter]
       name: "Wildpark Peter und Paul"
       area: "St. Gallen"
       lon: 9.38877
@@ -303,7 +305,7 @@ guests:
       months: [11, 12, 1, 2, 3]
       rain: true
       stop: "St. Gallen, Lerchenfeld"
-      kinds: [winter, family]
+      kinds: [winter, fun]
       name: "Lerchenfeld ice rink"
       area: "St. Gallen"
       lon: 9.34190
@@ -318,7 +320,7 @@ guests:
       mins: 15
       rain: true
       stop: "Abtwil SG, Säntispark"
-      kinds: [family, water]
+      kinds: [fun, water]
       name: "Säntispark pools"
       area: "St. Gallen"
       lon: 9.31502
@@ -332,7 +334,7 @@ guests:
     - id: walterzoo
       mins: 23
       stop: "Gossau SG, Walter Zoo"
-      kinds: [family]
+      kinds: [animals]
       name: "Walter Zoo"
       area: "Gossau"
       lon: 9.28496
@@ -348,7 +350,7 @@ guests:
       mins: 26
       rain: true
       stop: "Flawil, Maestrani"
-      kinds: [family, culture]
+      kinds: [fun, culture]
       name: "Maestrani's Chocolarium"
       area: "Flawil"
       lon: 9.16505
@@ -675,7 +677,7 @@ guests:
       rain: true
       stop: "Baar, Tobelbrücke-Höllgrotten"
       far: true
-      kinds: [culture, family]
+      kinds: [culture, fun]
       name: "Höllgrotten caves"
       area: "Zug"
       lon: 8.55737
@@ -729,7 +731,7 @@ guests:
       months: [7, 8, 9, 10]
       stop: "Lenzerheide/Lai, Post"
       far: true
-      kinds: [hike, family]
+      kinds: [hike, animals]
       name: "Lenzerheide to Arosa over the Rothorn"
       area: "Graubünden"
       lon: 9.55757
