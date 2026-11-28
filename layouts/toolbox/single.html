@@ -20,6 +20,7 @@
 <div class="tl-page tb-page" id="tb-tool" data-tool="{{ $id }}">
     <nav class="tb-crumbs" aria-label="Breadcrumb"><a href="{{ "toolbox/" | relURL }}">Toolbox</a><span aria-hidden="true">/</span><a href="{{ "toolbox/" | relURL }}#{{ .Params.catid }}">{{ .Params.category }}</a></nav>
     <div class="tb-titlebar">{{ partial "tool-art.html" (dict "id" $id "size" 72) }}<h1 class="tl-h1"><span class="tl-h1-text">{{ .Title }}</span></h1></div>
+    {{- partial "demo-note.html" . }}
     <p class="tb-lede">{{ .Params.short }}</p>
 
     <form class="tb-form" id="tb-form" novalidate autocomplete="off"></form>

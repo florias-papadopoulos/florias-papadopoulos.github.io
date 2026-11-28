@@ -168,7 +168,7 @@ sources:
   - { name: "SLF", url: "https://www.slf.ch/" }
   - { name: "MeteoSwiss", url: "https://www.meteoswiss.admin.ch/" }
 
-# The Visitors sheet: places for guests staying in St. Gallen, picked by the site's owner. Checked on 2026-11-28
+# Places to go (the Visitors sheet): places for guests staying in St. Gallen, picked by the site's owner. Checked on 2026-11-28
 # (travel times: SBB timetable through transport.opendata.ch; prices and seasons: the operators' own sites, with a
 # second source each where one exists; details and URLs in __NotOnline/switzerland-guests/plan.md).
 guests:
@@ -420,7 +420,7 @@ guests:
       lon: 9.40210
       lat: 47.26970
       why: "A mountain lake below the Säntis, reached on a quiet road."
-      trip: "51 min to Wasserauen, then about 1 h on foot"
+      trip: "52 min to Wasserauen, then about 1 h on foot"
       ostwind: "yes"
       season: "All year; best May to October"
       link: "https://www.appenzell.ch/"

@@ -3,7 +3,7 @@
    from SLF only when its entry is first turned on; the glacier entry also offers three glaciers to fly to. */
 const LAYERS = [
     { id: 'peaks', name: 'Summits', ids: PEAK_LAYERS, on: true, minzoom: 9, note: 'Name and height in metres, shown from closer in. Tap a summit for its card.' },
-    { id: 'guests', name: 'Visitor places', ids: ['guests-dot', 'guests-icon', 'guests-ring', 'guests-name'], on: true, note: 'The places of the Visitors sheet. Tap one for its card.' },
+    { id: 'guests', name: 'Visitor places', ids: ['guests-dot', 'guests-icon', 'guests-ring', 'guests-name'], on: true, note: 'The places of Places to go. Tap one for its details.' },
     { id: 'caves', name: 'Big caves', ids: ['caves', 'caves-label'], note: 'The longest cave systems and the caves you can visit. Tap one for its card.' },
     { id: 'trails', name: 'Hiking trails', ids: ['trails'], minzoom: 10, lines: true,
       legend: [['#fdc200', 'Hiking trail (yellow signs, T1)'], ['#ff0000', 'Mountain trail (white-red-white, T2 to T3)'], ['#0000fd', 'Alpine trail (white-blue-white, T4 to T5)']],
@@ -25,8 +25,6 @@ const LAYERS = [
 ];
 /* the Weather sheet's entries (parts 60 and 64), built the same way into their own list */
 const WEATHER = [
-    { id: 'rain', name: 'Rain radar', ids: ['rain'],
-      legend: [['#5caaff', 'light'], ['#0050dc', '1 mm/h'], ['#00a546', '2 mm/h'], ['#ffcd00', '5 mm/h'], ['#ff7d00', '10 mm/h'], ['#e11919', '20 mm/h'], ['#9b00b9', '50 mm/h and more']] },
     { id: 'temp', name: 'Temperature now', ids: ['field-temp'],
       legend: [['#4575b4', '−10 °C'], ['#e0f3f8', '0 °C'], ['#fdae61', '10 °C'], ['#f46d43', '20 °C'], ['#d73027', '30 °C']] },
     { id: 'cloud', name: 'Cloud cover now', ids: ['field-cloud'],
@@ -39,11 +37,11 @@ const WEATHER = [
       note: 'Temperatures of the last 10 minutes at about 160 automatic stations of MeteoSwiss (CC BY 4.0), loaded when you turn this on. Tap a station for wind, gusts, rain and sunshine.' }
 ];
 const layerOn = {};
-const LAYER_ICONS = {"guests": "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z", "peaks": "M3 19l6-10 4 6 2-3 6 7z", "caves": "M4 20v-7a8 8 0 0 1 16 0v7M9 20v-4a3 3 0 0 1 6 0v4", "trails": "M12 3v18M12 5h6l2 2-2 2h-6M12 11H6l-2 2 2 2h6", "slopes": "M3 20h18M3 20L18 6M10 20a8 8 0 0 0-2.3-5.7", "ski": "M6 21L19 4M10 21L21 7M4 17l3 1", "snowshoe": "M12 3c3 0 5 3.5 5 9s-2 9-5 9-5-3.5-5-9 2-9 5-9zM7 12h10M8.5 7h7M8.5 17h7", "glaciers": "M3 19l5-10 3 4 3-7 7 13zM8 9l1 4M14 6l1.5 5", "avalanche": "M12 3l10 18H2zM12 10v5M12 18h.01", "weather": "M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0zM12 9v7", "snowcover": "M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2 3-2M9 20.5l3-2 3 2", "rain": "M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 15zM8 18l-1 3M12 18l-1 3M16 18l-1 3", "temp": "M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z", "cloud": "M7 19h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 19z"};
+const LAYER_ICONS = {"guests": "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z", "peaks": "M3 19l6-10 4 6 2-3 6 7z", "caves": "M4 20v-7a8 8 0 0 1 16 0v7M9 20v-4a3 3 0 0 1 6 0v4", "trails": "M12 3v18M12 5h6l2 2-2 2h-6M12 11H6l-2 2 2 2h6", "slopes": "M3 20h18M3 20L18 6M10 20a8 8 0 0 0-2.3-5.7", "ski": "M6 21L19 4M10 21L21 7M4 17l3 1", "snowshoe": "M12 3c3 0 5 3.5 5 9s-2 9-5 9-5-3.5-5-9 2-9 5-9zM7 12h10M8.5 7h7M8.5 17h7", "glaciers": "M3 19l5-10 3 4 3-7 7 13zM8 9l1 4M14 6l1.5 5", "avalanche": "M12 3l10 18H2zM12 10v5M12 18h.01", "weather": "M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0zM12 9v7", "snowcover": "M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2 3-2M9 20.5l3-2 3 2", "temp": "M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z", "cloud": "M7 19h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 19z"};
 const ALL_LAYERS = () => LAYERS.concat(WEATHER);
 /* the credits under the title name every source on the map (as the CC BY licences of SLF and MeteoSwiss and the ODbL of OpenStreetMap ask) */
 function credits() {
-    $('ch-credits').textContent = '© swisstopo' + (layerOn.avalanche ? ' · SLF' : '') + (layerOn.weather || layerOn.rain || layerOn.temp || layerOn.cloud ? ' · MeteoSwiss' : '') + (layerOn.temp || layerOn.cloud ? ' · Open-Meteo' : '') + (layerOn.snowcover ? ' · NASA' : '') + (routes.length || (typeof vRouteId !== 'undefined' && vRouteId) ? ' · Routes © OpenStreetMap, BRouter' : '');
+    $('ch-credits').textContent = '© swisstopo' + (layerOn.avalanche ? ' · SLF' : '') + (layerOn.weather || layerOn.temp || layerOn.cloud ? ' · MeteoSwiss' : '') + (layerOn.temp || layerOn.cloud ? ' · Open-Meteo' : '') + (layerOn.snowcover ? ' · NASA' : '') + (routes.length || (typeof vRouteId !== 'undefined' && vRouteId) ? ' · Routes © OpenStreetMap, BRouter' : '');
 }
 
 function setLayer(def, on, opts) {
@@ -51,7 +49,7 @@ function setLayer(def, on, opts) {
     if (def.id === 'guests' && on && styleReady) visitorsLayers();   // made on first use
     if (def.id === 'guests') {
         if ($('ch-v-pins')) $('ch-v-pins').checked = on;
-        if (!on) { closePlace(); if (tripOpen) closeCard(); }   // the place panel, its path and a train go with the pins
+        if (!on) { closePlace(); if (tripOpen) closeCard(); else clearTrip(); }   // the place panel, its path and a train go with the pins
     }
     if (def.id === 'peaks') peakVisibility();
     else def.ids.forEach((id) => mapA.getLayer(id) && mapA.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'));
@@ -64,9 +62,7 @@ function setLayer(def, on, opts) {
     if (on && def.id === 'avalanche') loadAvalanche();
     if (on && def.id === 'weather') loadWeather();
     if (on && def.id === 'snowcover') snowCoverOn();
-    if (on && def.id === 'rain') rainOn();
     if (on && (def.id === 'temp' || def.id === 'cloud')) fieldOn(def.id);
-    if (!on && def.id === 'rain' && rainTimer) rainPlay();
     credits();
     $('ch-layers-btn').classList.toggle('ch-has', LAYERS.some((d) => d.id !== 'peaks' && d.id !== 'guests' && layerOn[d.id]));
     $('ch-weather-btn').classList.toggle('ch-has', WEATHER.some((d) => layerOn[d.id]));
@@ -96,7 +92,7 @@ function lockLayers(lock) {
         $('ch-weather-btn').disabled = false;
         if ($('ch-v-pins')) $('ch-v-pins').disabled = false;
         if (typeof showOstwind === 'function') showOstwind();
-        $('ch-weather-btn').title = 'Rain radar, temperature, clouds, weather stations, snow cover';
+        $('ch-weather-btn').title = 'Temperature, clouds, weather stations, snow cover';
         ALL_LAYERS().forEach((d) => { if (d.id !== 'peaks' && saved[d.id]) setLayer(d, true, { restore: true }); });
     }
 }
@@ -132,16 +128,7 @@ function buildList(defs, list) {
             more.appendChild(ul);
         }
         if (def.note) more.appendChild(el('p', 'ch-ly-note', def.note));
-        if (['avalanche', 'weather', 'snowcover', 'rain', 'temp', 'cloud'].includes(def.id)) { const s = el('p', 'ch-ly-note ch-ly-state'); s.id = 'ch-' + def.id + '-state'; more.appendChild(s); }
-        if (def.id === 'rain') {
-            // the last hour: a slider and a play button
-            const row = el('div', 'ch-rain-row'); row.id = 'ch-rain-play-row'; row.hidden = true;
-            const play = el('button', 'ch-chip', 'Play'); play.type = 'button'; play.id = 'ch-rain-play';
-            const sl = el('input'); sl.type = 'range'; sl.id = 'ch-rain-slider'; sl.min = '0'; sl.max = '0'; sl.step = '1'; sl.setAttribute('aria-label', 'Time of the radar picture');
-            const t = el('output', 'ch-rain-time'); t.id = 'ch-rain-time';
-            row.append(play, sl, t);
-            more.appendChild(row);
-        }
+        if (['avalanche', 'weather', 'snowcover', 'temp', 'cloud'].includes(def.id)) { const s = el('p', 'ch-ly-note ch-ly-state'); s.id = 'ch-' + def.id + '-state'; more.appendChild(s); }
         if (def.id === 'avalanche') {
             const a = el('a', 'ch-ly-link', 'Report an observation to SLF');
             a.href = 'https://pro.slf.ch/reply/public/#/'; a.target = '_blank'; a.rel = 'noopener noreferrer';

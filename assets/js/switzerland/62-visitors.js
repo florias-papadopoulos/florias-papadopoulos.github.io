@@ -47,12 +47,12 @@ const V_ORDER = PLACES.map((p, i) => i).sort((a, b) => (Number(PLACES[a].mins) |
 const kindOn = new Set(), groupOn = new Set();
 let vRain = false;  // only places good in bad weather
 let vOpen = false;  // only what is open this month
-let planOnly = null;   // the ids of a plan when only its places are shown (a plan sent as a link opens like this)
+let planOnly = null;   // the ids of a plan when only its places are shown ("Only these on the map"); otherwise all show, a plan's places ringed
 const shown = (p) => planOnly ? planOnly.includes(String(p.id)) : (!kindOn.size || (p.kinds || []).some((k) => kindOn.has(k))) && (!groupOn.size || groupOn.has(groupOf(p))) && (!vRain || !!p.rain) && (!vOpen || isOpen(p, thisMonth()));
 const LINES = new Set(PLACES.filter((p) => p.line).map((p) => String(p.id)));   // the places with a drawn path
 function guestFeatures() {
     return PLACES.map((p, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [+p.lon, +p.lat] },
-        properties: { i, name: String(p.name), colour: kindColour(kindOf(p)), kind: kindOf(p), plan: plan.includes(String(p.id)) } })).filter((f) => shown(PLACES[f.properties.i]));
+        properties: { i, name: String(p.name), colour: kindColour(kindOf(p)), kind: kindOf(p), plan: (sharedPlan || plan).includes(String(p.id)) } })).filter((f) => shown(PLACES[f.properties.i]));
 }
 let visitorsOn = false, depTimer = null, styleReady = false, ostwindOn = false;   // the Ostwind area only when asked for
 onLoad.push(() => { styleReady = true; });
@@ -138,12 +138,12 @@ function clearVRoute() {
     if (mapA && mapA.getSource('vroute')) mapA.getSource('vroute').setData(EMPTY);
     if (mapA) credits();
 }
-/* room around what is shown: the Visitors sheet on the left, the place panel at the bottom, the tools on the right */
+/* room around what is shown: the open sheet on the left, the place panel at the bottom, the tools on the right */
 function cardPad() {
     const dock = $('ch-place'), dh = dock && !dock.hidden ? dock.getBoundingClientRect().height : 0;
     const p = matchMedia('(max-width: 900px)').matches
         ? { top: 70, bottom: Math.round(dh || innerHeight * 0.4) + 20, left: 30, right: 70 }
-        : { top: 70, bottom: Math.round(dh) + 30, left: !$('ch-visitors').hidden ? 380 : 60, right: $('ch-card').hidden ? 90 : 340 };
+        : { top: 70, bottom: Math.round(dh) + 30, left: (() => { const sh = document.querySelector('.ch-col-left .ch-sheet:not([hidden])'); return sh ? Math.round(sh.getBoundingClientRect().right) + 30 : 60; })(), right: $('ch-card').hidden ? 90 : 340 };
     // always leave the map at least 120 px each way (panels on a small window would otherwise cover it all)
     const c = mapA.getCanvas(), W = c.clientWidth, H = c.clientHeight;
     if (p.top + p.bottom > H - 120) p.bottom = Math.max(10, H - 120 - p.top);
@@ -194,7 +194,7 @@ const PLACE_IDS = new Set(PLACES.map((p) => String(p.id)));
 function planClean(a) {
     const out = new Set();
     for (const v of (Array.isArray(a) ? a : [])) {
-        const id = String(v);
+        const id = typeof v === 'string' ? v : '';
         if (/^[a-z0-9]{1,24}$/.test(id) && PLACE_IDS.has(id)) out.add(id);
         if (out.size >= 60) break;
     }
@@ -202,12 +202,15 @@ function planClean(a) {
 }
 /* several plans, each with a name; one is the current plan (the star adds to it); kept in localStorage 'ch-plans' as
    { cur, plans: [{ name, ids }] } (an old single plan in 'ch-plan' becomes "My plan") */
-const planName = (n) => String(n == null ? '' : n).replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'My plan';
+/* a name is plain text: no control, invisible or direction characters, no half of an emoji, 40 characters at most */
+const planName = (n) => Array.from((typeof n === 'string' ? n : '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '')
+    .replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 40).join('').trim() || 'My plan';
 let plans = [], curPlan = 0, plan = [];
 (function loadPlans() {
     try {
         const raw = JSON.parse(localStorage.getItem('ch-plans') || 'null');
-        if (raw && Array.isArray(raw.plans)) plans = raw.plans.slice(0, 20).map((q) => ({ name: planName(q && q.name), ids: planClean(q && q.ids) }));
+        // one damaged entry is skipped, the others are kept
+        if (raw && Array.isArray(raw.plans)) raw.plans.slice(0, 20).forEach((q) => { try { if (q && typeof q === 'object') plans.push({ name: planName(q.name), ids: planClean(q.ids) }); } catch (e) { /* skipped */ } });
         curPlan = Math.min(Math.max(0, Math.floor(Number(raw && raw.cur) || 0)), Math.max(0, plans.length - 1));
     } catch (e) { plans = []; curPlan = 0; }
     if (!plans.length) {
@@ -228,7 +231,11 @@ function usePlan(i) {
     curPlan = i;
     plan = plans[i].ids;
     savePlan();
-    if (planOnly && !sharedPlan) planOnly = plan.length ? plan.slice() : null;
+    if (planOnly && !sharedPlan) {
+        planOnly = plan.length ? plan.slice() : null;
+        if (placeNow >= 0 && planOnly && !planOnly.includes(String(PLACES[placeNow].id))) closePlace();
+        if (planOnly) fitPlaces(planOnly);
+    }
     renderPlan();
     vPlaces();
 }
@@ -278,6 +285,7 @@ function showOnly(ids) {
     renderPlan();
 }
 function renderPlan() {
+    if (starPaint) starPaint();
     const box = $('ch-v-plan'), n = $('ch-v-plan-n');
     box.textContent = '';
     n.hidden = !plan.length;
@@ -292,9 +300,11 @@ function renderPlan() {
         save.type = no.type = 'button';
         save.addEventListener('click', () => {
             const ids = sharedPlan, name = sharedName || 'Plan sent to me';
+            if (!newPlan(name, ids)) return;   // twenty plans already: the sent plan stays until one is deleted
             sharedPlan = null; sharedName = '';
             history.replaceState(null, '', location.pathname + '#visitors');
-            if (newPlan(name, ids)) { showOnly(plan); toast('Saved in this browser', 2000); } else renderPlan();
+            renderPlan(); vPlaces();
+            toast('Saved in this browser', 2000);
         });
         no.addEventListener('click', () => { sharedPlan = null; sharedName = ''; history.replaceState(null, '', location.pathname + '#visitors'); showOnly(null); });
         acts.append(save, no);
@@ -365,10 +375,11 @@ function passShort(p) {
     const o = String(p.ostwind || '');
     return /^yes/i.test(o) ? 'Ostwind' : /^not needed/i.test(o) ? 'On foot' : 'Ostwind + extra';
 }
-let placeNow = -1, placeFrom = null;
+let placeNow = -1, placeFrom = null, starPaint = null, placeAt = 0;   /* placeAt: when a panel last opened */   /* starPaint: redraws the open panel's star (plans change) */
 function closePlace() {
     const d = $('ch-place'), was = d && !d.hidden;
     placeNow = -1;
+    starPaint = null;
     if (d) { d.hidden = true; d.classList.remove('ch-small'); }
     clearVRoute();
     if (was && placeFrom && document.contains(placeFrom)) { try { placeFrom.focus({ preventScroll: true }); } catch (e) { /* gone */ } }
@@ -415,7 +426,7 @@ function guestCard(i, move) {
     }
     const star = el('button', 'ch-chip ch-v-star');
     const paint = () => { const on = plan.includes(id); star.textContent = (on ? '★ In ' : '☆ Add to ') + plans[curPlan].name; star.classList.toggle('ch-v-starred', on); };
-    star.type = 'button'; paint();
+    star.type = 'button'; paint(); starPaint = paint;
     star.addEventListener('click', () => { togglePlan(id); paint(); toast((plan.includes(id) ? 'Added to "' : 'Removed from "') + plans[curPlan].name + '" (My plans)', 2200); });
     const link = el('button', 'ch-chip', 'Share');
     link.type = 'button'; link.title = 'Send a link to this place';
@@ -452,8 +463,10 @@ function guestCard(i, move) {
     }
     b.appendChild(src);
     // the panel starts small (name and key facts), so the map and the trail stay in sight; More shows the rest
+    placeAt = Date.now();
     dock.classList.add('ch-small');
-    placeFrom = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+    const act = document.activeElement;
+    if (!(act && dock.contains(act))) placeFrom = act && act !== document.body ? act : null;
     dock.hidden = false;
     dock.scrollTop = 0;
     h2.focus({ preventScroll: true });
@@ -484,7 +497,7 @@ async function showTrip(from, to, title) {
                                 { credentials: 'omit', referrerPolicy: 'no-referrer' });
         if (!res.ok) throw new Error(res.status);
         const d = await res.json();
-        if (req !== tripReq || (!visitorsOn && !layerOn.guests)) return;
+        if (req !== tripReq) return;
         const c = (d.connections || [])[0];
         const stops = [];
         ((c && c.sections) || []).forEach((sec) => {
@@ -534,7 +547,7 @@ async function showTrip(from, to, title) {
 /* ---- the list: one line a place, grouped by the time from St. Gallen ---- */
 function placeRow(i) {
     const p = PLACES[i];
-    const li = el('li', 'ch-v-place k-' + kindOf(p) + (isOpen(p, thisMonth()) ? '' : ' ch-v-closed'));
+    const li = el('li', 'ch-v-place' + (isOpen(p, thisMonth()) ? '' : ' ch-v-closed'));
     const btn = el('button', 'ch-v-btn');
     btn.type = 'button';
     const dot = picto(kindOf(p), kindColour(kindOf(p)), 'ch-v-pin');
@@ -547,7 +560,7 @@ function placeRow(i) {
     return li;
 }
 function vPlaces() {
-    // a chip pressed = shown; a kind or a time group can be turned off, the rainy-day chip keeps only those places
+    // nothing ticked shows every place; ticked kinds or time groups narrow the list to them; the rainy-day tick keeps only those places
     document.querySelectorAll('#ch-v-kinds .ch-v-kind').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === 'rain' ? vRain : kindOn.has(b.dataset.kind))));
     document.querySelectorAll('#ch-v-times .ch-v-kind').forEach((b) => b.setAttribute('aria-pressed', String(groupOn.has(Number(b.dataset.group)))));
     const list = $('ch-v-places');
@@ -579,7 +592,7 @@ function vTab(t) {
     if (t === 'now' && visitorsOn) { loadNow(); depTimer = setInterval(() => { if (!document.hidden) loadNow(); }, 60000); }
 }
 function buildVisitors() {
-    // the legend: one chip per kind, each turns its places off and on (on the list and the map); one for a rainy day
+    // the legend: one chip per kind, ticking some shows only those (on the list and the map); one for a rainy day
     const chips = $('ch-v-kinds');
     KINDS.forEach((k) => {
         const b = el('button', 'ch-v-kind');
@@ -693,12 +706,16 @@ function wireVisitors() {
     // the button beside the cross: smaller (the panel's head and key facts only), and bigger again
     $('ch-place-min').addEventListener('click', () => $('ch-place').classList.toggle('ch-small'));
     // the panel made small (its grip) or tall again: the map fits the trail to the room left
+    let wasSmall = null;
     new MutationObserver(() => {
         const small = $('ch-place').classList.contains('ch-small'), m = $('ch-place-min');
+        if (small === wasSmall) return;
+        wasSmall = small;
         m.firstChild.textContent = small ? 'More' : 'Less';
         m.setAttribute('aria-expanded', String(!small));
         m.title = small ? 'Show all the details' : 'Make smaller, to see the trail';
-        if (vRouteId && !$('ch-place').hidden) setTimeout(() => showVRoute(vRouteId, true), 220);
+        // (not when the panel has just opened: guestCard fits the trail itself)
+        if (vRouteId && !$('ch-place').hidden && Date.now() - placeAt > 300) setTimeout(() => showVRoute(vRouteId, true), 220);
     })
         .observe($('ch-place'), { attributes: true, attributeFilter: ['class'] });
     $('ch-visitors-close').addEventListener('click', () => { sheet('ch-visitors', false); showVisitors(false); btn.focus(); });
@@ -706,13 +723,13 @@ function wireVisitors() {
     // The pins are on from the start and stay until turned off. Links: #visitors/<place> opens that place's panel,
     // #plan=<place>,<place> offers a plan someone sent.
     const h = location.hash;
-    const one = /^#visitors\/([a-z0-9]{1,24})$/.exec(h), sent = /^#plan=([a-z0-9,]{1,1600})(?:&name=([A-Za-z0-9%._~!*'()-]{1,240}))?$/.exec(h);
+    const one = /^#visitors\/([a-z0-9]{1,24})$/.exec(h), sent = /^#plan=([a-z0-9,]{1,1600})(?:&name=([A-Za-z0-9%._~!*'()-]{1,480}))?$/.exec(h);
     if (sent) {
         // a plan link with no known place in it is dropped at once, so the address keeps following the map
         const c = planClean(sent[1].split(','));
         sharedPlan = c.length ? c : null;
         try { sharedName = sent[2] ? planName(decodeURIComponent(sent[2])) : ''; } catch (e) { sharedName = ''; }
-        planOnly = sharedPlan ? sharedPlan.slice() : null;
+        // like a plan of one's own: every place stays on the map, the sent ones ringed (owner's choice)
         if (!sharedPlan) history.replaceState(null, '', location.pathname + '#visitors');
         renderPlan(); vPlaces(); vTab('plan');
     }
@@ -727,6 +744,6 @@ function wireVisitors() {
         if (layerOn.guests) visitorsLayers();
         const i = one ? placeIndex(one[1]) : -1;
         if (i >= 0) guestCard(i, true);
-        if (sent && planOnly) fitPlaces(planOnly);
+        if (sent && sharedPlan) fitPlaces(sharedPlan);
     });
 }

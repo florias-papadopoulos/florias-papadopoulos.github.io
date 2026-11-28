@@ -1,6 +1,6 @@
 /* Part 70: search and the view in the address. Search asks swisstopo's search service (api3.geo.admin.ch, place names,
    addresses, municipalities) as the visitor types, and flies to the chosen place with a red pin. The address of the page
-   carries the view (#lat,lon,zoom,bearing,pitch,map[,3d][,v]; v = the Visitors sheet open) and updates as the map
+   carries the view (#lat,lon,zoom,bearing,pitch,map[,3d][,v]; v = the Places to go sheet open) and updates as the map
    moves, so a copied link opens the map there again. Visitors' own links (#visitors, #visitors/<place>, #plan=...)
    are read in part 62. */
 let searchAbort = null, searchTimer = null, results = [];

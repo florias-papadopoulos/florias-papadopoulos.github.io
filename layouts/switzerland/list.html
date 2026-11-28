@@ -14,7 +14,6 @@
      data-decoder="{{ printf "engines/%s/index.js" $eng.decoder | relURL }}"
      data-cantons="{{ "switzerland/cantons.json" | relURL }}" data-border="{{ "switzerland/border.json" | relURL }}"
      data-ostwind="{{ "switzerland/ostwind.json" | relURL }}" data-vroutes="{{ "switzerland/visitor-routes.json" | relURL }}" data-photos="{{ "switzerland/places/" | relURL }}" data-lightbase="{{ "switzerland/lightbase.json" | relURL }}"
-     data-jsfive="{{ printf "engines/%s/index.mjs" $eng.jsfive | relURL }}"
      data-cantons-fine="{{ "switzerland/cantons-fine.json" | relURL }}" data-border-fine="{{ "switzerland/border-fine.json" | relURL }}"
      data-peaks="{{ "switzerland/peaks.json" | relURL }}" data-towns="{{ "switzerland/towns.json" | relURL }}" data-home="{{ "" | relURL }}">
 
@@ -34,7 +33,7 @@
 
     {{- /* Four zones, so nothing covers anything (on phones the sheets, the card and the docks become one bottom sheet,
            one at a time): left column, the title and one sheet (facts or layers); right column, the tools and the
-           card; bottom left, the maps; bottom centre, one dock (year, route or a Visitors place); bottom right, the controls. */}}
+           card; bottom left, the maps; bottom centre, one dock (year, route or a place of Places to go); bottom right, the controls. */}}
     <div class="ch-col ch-col-left">
         <header class="ch-panel ch-title">
             <h1 class="ch-vh">{{ .Title }}</h1>
@@ -115,7 +114,7 @@
                 <h2 id="ch-visitors-h">Places to go</h2>
                 <button type="button" class="ch-close" id="ch-visitors-close" aria-label="Close">×</button>
             </div>
-            <div class="ch-seg ch-v-tabs" role="tablist" aria-label="Visitors">
+            <div class="ch-seg ch-v-tabs" role="tablist" aria-label="Places to go">
                 <button type="button" class="ch-v-tab" role="tab" data-tab="places" aria-selected="true">Places</button>
                 <button type="button" class="ch-v-tab" role="tab" data-tab="plan" aria-selected="false">My plans<span class="ch-v-count" id="ch-v-plan-n" hidden></span></button>
                 <button type="button" class="ch-v-tab" role="tab" data-tab="now" aria-selected="false">Now</button>
@@ -149,7 +148,7 @@
             <button type="button" class="ch-tool" id="ch-3d" aria-pressed="false" title="Tilt the map and see the mountains in 3D"><span class="ch-tool-icon">3D</span><span class="ch-tool-text">3D</span></button>
             <button type="button" class="ch-tool" id="ch-profile" aria-pressed="false" title="Draw a route: its distance, climb and walking time"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l5-8 4 5 3-6 6 9z"/><path d="M3 21h18"/></svg><span class="ch-tool-text">Route</span></button>
             <button type="button" class="ch-tool" id="ch-layers-btn" aria-expanded="false" aria-controls="ch-layers" title="Trails, slopes, glaciers, snow and avalanches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 16.5l9 5 9-5"/></svg><span class="ch-tool-text">Layers</span></button>
-            <button type="button" class="ch-tool" id="ch-weather-btn" aria-expanded="false" aria-controls="ch-weather" title="Rain radar, temperature, clouds, weather stations, snow cover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 17z"/><path d="M9 20l-.5 1.5M13 20l-.5 1.5"/></svg><span class="ch-tool-text">Weather</span></button>
+            <button type="button" class="ch-tool" id="ch-weather-btn" aria-expanded="false" aria-controls="ch-weather" title="Temperature, clouds, weather stations, snow cover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 17z"/><path d="M9 20l-.5 1.5M13 20l-.5 1.5"/></svg><span class="ch-tool-text">Weather</span></button>
             <button type="button" class="ch-tool" id="ch-time" aria-pressed="false" title="Old maps from 1844 to today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="ch-tool-text">Then and now</span></button>
         </div>
         <aside class="ch-panel ch-card" id="ch-card" hidden aria-live="polite">
@@ -163,11 +162,6 @@
         <button type="button" class="ch-base" role="radio" aria-checked="{{ cond (eq (index . 0) "map") "true" "false" }}" data-base="{{ index . 0 }}"><img src="{{ printf "switzerland/%s.jpg" (index . 0) | relURL }}" alt="" width="46" height="46"><span>{{ index . 1 }}</span></button>
         {{- end }}
     </div>
-
-    {{- /* the title block of a printed map (laptops; hidden while a dock is open and on phones) */}}
-    {{- with $d.guests }}
-    <div class="ch-cartouche"><b>St. Gallen and around</b>{{ len .places }} places for visitors · walks, hikes, lakes, museums<br><i>Map swisstopo · places checked November 2026 · Florias Papadopoulos</i></div>
-    {{- end }}
     <section class="ch-panel ch-dock ch-place" id="ch-place" hidden aria-live="polite" aria-label="Place">
         <button type="button" class="ch-min" id="ch-place-min" aria-expanded="false" title="Show all the details"><span>More</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
         <button type="button" class="ch-close" id="ch-place-close" aria-label="Close">×</button>
@@ -203,16 +197,16 @@
     </div>
 
     {{- /* the map's own controls, in the bottom right corner (part 00 hands it to MapLibre, which stacks it with the scale):
-           in 3D a row to turn and tilt, always zoom, and the compass when the map is turned */}}
+           in 3D a row to turn and tilt; always the way back to the whole country and zoom, and the compass when the map is turned */}}
     <div class="ch-panel ch-pad maplibregl-ctrl" id="ch-pad" role="group" aria-label="Map controls">
         <div class="ch-pad-row ch-pad-3d" hidden>
-            <button type="button" id="ch-pad-home" title="Back to the whole country" aria-label="Back to the whole country"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/></svg></button>
             <button type="button" id="ch-pad-left" title="Turn left" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5V3"/><path d="M5.5 7A8 8 0 1 1 4 12"/></svg></button>
             <button type="button" id="ch-pad-up" title="Tilt more" aria-label="Tilt more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
             <button type="button" id="ch-pad-down" title="Tilt less" aria-label="Tilt less"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
             <button type="button" id="ch-pad-right" title="Turn right" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7h4V3"/><path d="M18.5 7A8 8 0 1 0 20 12"/></svg></button>
         </div>
         <div class="ch-pad-row">
+            <button type="button" id="ch-pad-home" title="Back to the whole country" aria-label="Back to the whole country"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/></svg></button>
             <button type="button" id="ch-zoom-out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
             <button type="button" id="ch-zoom-in" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
             <button type="button" id="ch-pad-north" title="Compass: tap to face north" aria-label="Compass: face north"><svg class="ch-needle" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l3.6 6.5H8.4z" class="ch-needle-n"/><text x="12" y="20.5" text-anchor="middle">N</text></svg></button>

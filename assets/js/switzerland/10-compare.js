@@ -2,16 +2,57 @@
    the first: swisstopo's "Journey through time" (ch.swisstopo.zeitreihen), one national map for every year from 1844
    to 2021. */
 let bReady = false, bYear = null;   /* the second map's style is ready; the year it shows */
+let baseBeforeTime = null;          /* the picture shown before Then and now, given back afterwards */
+/* The old maps end at the border with blank or paper-white tiles. Each tile is cut along the Swiss border (this
+   site's border.json; its rings filled even-odd, so the enclaves Büsingen and Campione stay out), and around the
+   country the aerial photo shows instead, faded, with the border drawn on top. Without the border file the tiles
+   stay whole. */
+let borderRings = null, borderAsk = null;
+function oldProtocol() {
+    borderAsk = fetch(app.dataset.border, { credentials: 'omit' }).then((r) => r.ok ? r.json() : null).then((j) => {
+        const g = j && (j.geometry || j);
+        if (g && g.type === 'MultiLineString' && Array.isArray(g.coordinates)) borderRings = g.coordinates.filter((r) => Array.isArray(r) && r.length > 3);
+    }).catch(() => { /* tiles stay whole */ });
+    ml.addProtocol('chold', async ({ url }, abort) => {
+        const m = /^chold:\/\/(\d{4})\/(\d{1,2})\/(\d{1,7})\/(\d{1,7})$/.exec(url);
+        if (!m) throw new Error('url');
+        const z = +m[2], x = +m[3], y = +m[4];
+        const res = await fetch(WMTS + 'ch.swisstopo.zeitreihen/default/' + m[1] + '1231/3857/' + z + '/' + x + '/' + y + '.png',
+                                { credentials: 'omit', referrerPolicy: 'no-referrer', signal: abort && abort.signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const bmp = await createImageBitmap(await res.blob());
+        await borderAsk;
+        if (!borderRings) return { data: bmp };
+        const c = new OffscreenCanvas(256, 256), g = c.getContext('2d'), n = 2 ** z;
+        g.drawImage(bmp, 0, 0, 256, 256);
+        bmp.close();
+        // keep only what lies inside Switzerland
+        g.globalCompositeOperation = 'destination-in';
+        g.beginPath();
+        borderRings.forEach((ring) => ring.forEach(([lon, lat], k) => {
+            const px = ((lon + 180) / 360 * n - x) * 256, py = (mercY(lat) * n - y) * 256;
+            if (k) g.lineTo(px, py); else g.moveTo(px, py);
+        }));
+        g.fill('evenodd');
+        return { data: c.transferToImageBitmap() };
+    });
+}
 function ensureB() {
     if (mapB) return mapB;
     bYear = year;
     $('ch-map-b').hidden = false;
+    oldProtocol();
     mapB = new ml.Map({
         container: 'ch-map-b', interactive: false, attributionControl: false, maxPitch: 80,
         pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
         fadeDuration: 0,
-        style: { version: 8, sources: { b: oldSource(year) },
-                 layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#e9edf1' } }, { id: 'b', type: 'raster', source: 'b', paint: { 'raster-fade-duration': 0 } }] },
+        style: { version: 8, sources: { b: oldSource(year), around: rasterSource('aerial'), border: { type: 'geojson', data: app.dataset.border } },
+                 layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#e9edf1' } },
+                          // around the country: today's aerial photo, paler and greyer than on the left
+                          { id: 'around', type: 'raster', source: 'around', paint: { 'raster-saturation': -0.45, 'raster-brightness-min': 0.18, 'raster-opacity': 0.85, 'raster-fade-duration': 0 } },
+                          { id: 'b', type: 'raster', source: 'b', paint: { 'raster-fade-duration': 0 } },
+                          { id: 'b-border', type: 'line', source: 'border', layout: { 'line-join': 'round' },
+                            paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 1.6, 12, 3.2] } }] },
         center: mapA.getCenter(), zoom: mapA.getZoom(), bearing: mapA.getBearing(), pitch: mapA.getPitch()
     });
     // the style is ready once (its tiles may still be loading): sources can be swapped from then on
@@ -31,7 +72,7 @@ function setB(src) {
     if (mapB.getLayer('b')) mapB.removeLayer('b');
     if (mapB.getSource('b')) mapB.removeSource('b');
     mapB.addSource('b', src);
-    mapB.addLayer({ id: 'b', type: 'raster', source: 'b', paint: { 'raster-fade-duration': 0 } });
+    mapB.addLayer({ id: 'b', type: 'raster', source: 'b', paint: { 'raster-fade-duration': 0 } }, 'b-border');
 }
 function clip() {
     const w = $('ch-stage').clientWidth, x = Math.round(w * split);
@@ -51,6 +92,9 @@ function setCompare(next) {
     $('ch-label-a').hidden = !on;
     $('ch-label-b').hidden = !on;
     lockLayers(on);
+    // the old map is set against today's aerial photo only; the picture chosen before comes back afterwards
+    if (on && baseBeforeTime === null) { baseBeforeTime = base; setBase('aerial'); }
+    if (!on && baseBeforeTime !== null) { const b = baseBeforeTime; baseBeforeTime = null; setBase(b); }
     tools();
     if (!on) { $('ch-map-b').hidden = true; return; }
     ensureB();

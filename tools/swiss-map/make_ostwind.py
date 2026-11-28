@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The area of the OSTWIND fare network for the Switzerland page's Visitors sheet (static/switzerland/ostwind.json).
+"""The area of the OSTWIND fare network for the Switzerland page's Places to go sheet (static/switzerland/ostwind.json).
 
 Source: SBB's "Tarifverbundkarte" (one polygon per municipality, field partners), open data on opendata.swiss:
   https://sbb.opendatasoft.com/api/v2/catalog/datasets/tarifverbundkarte/exports/geojson   (about 4.5 MB)

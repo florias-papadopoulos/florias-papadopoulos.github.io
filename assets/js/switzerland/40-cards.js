@@ -1,15 +1,25 @@
 /* Part 40: what a tap on the map shows. A tool that takes the map's taps (the profile) comes first; then a summit,
-   a weather station, an avalanche region (when that layer is on), and last the canton under the tap. */
+   a weather station, an avalanche region (when that layer is on), and last the canton under the tap (only from afar). */
 /* fit: the card as wide as its words (a canton's), not the usual fixed width */
 function card(build, fit) {
     const body = $('ch-card-body');
     body.textContent = '';
     if (!tripBuilding) clearTrip();   // a train's line belongs to its own card
+    cardKey = nextKey; nextKey = '';
     build(body);
     $('ch-card').classList.toggle('ch-card-fit', !!fit);
     $('ch-card').hidden = false;
 }
+/* a second tap on the same summit, cave, airport, station or region closes its card (as a canton lets go) */
+const CANTON_TAP_ZOOM = 10;
+let cardKey = '', nextKey = '';   /* the card shown now; the one the tap being handled is about to open */
+function again(key) {
+    if (!$('ch-card').hidden && cardKey === key) { closeCard(); return true; }
+    nextKey = key;
+    return false;
+}
 function closeCard() {
+    cardKey = '';
     $('ch-card').hidden = true;
     clearTrip();
     if (mapA) hiCanton('');
@@ -31,6 +41,7 @@ function hoverCheck(e) {
     mapA.getCanvas().style.cursor = hit ? 'pointer' : '';
 }
 function onClick(e) {
+    nextKey = '';
     if (mode === 'profile') {
         // a tap on one of the other routes chooses it; anywhere else adds a point
         const other = routes.length > 1 && mapA.getLayer('rt-other') ? mapA.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ['rt-other'] }) : [];
@@ -42,10 +53,15 @@ function onClick(e) {
     }
     // a place's pin (small from afar, so a little room around the finger)
     const gp = mapA.getLayer('guests-dot') ? mapA.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: visible(['guests-dot']) }) : [];
-    if (gp.length && guestCard(gp[0].properties.i, true)) { hiCanton(''); return; }   // straight in close, or the whole trail
+    if (gp.length) {
+        // a second tap on the pin whose panel is open closes it
+        if (+gp[0].properties.i === placeNow && !$('ch-place').hidden) { closePlace(); return; }
+        if (guestCard(gp[0].properties.i, true)) { hiCanton(''); return; }   // straight in close, or the whole trail
+    }
     const peaks = mapA.queryRenderedFeatures(e.point, { layers: visible(PEAK_LAYERS.concat('peaks-hit')) });
     if (peaks.length) {
         const p = peaks[0].properties;
+        if (again('peak:' + p.name + ':' + p.ele)) return;
         hiCanton('');
         card((b) => {
             b.append(el('p', 'ch-card-kind', 'Summit'), el('h2', null, p.name || 'Summit'));
@@ -64,6 +80,7 @@ function onClick(e) {
     if (cv.length) {
         const c = (facts.caves || [])[cv[0].properties.i];
         if (c) {
+            if (again('cave:' + cv[0].properties.i)) return;
             hiCanton('');
             card((b) => {
                 b.append(el('p', 'ch-card-kind', 'Cave'), el('h2', null, String(c.name)));
@@ -85,19 +102,22 @@ function onClick(e) {
     const air = mapA.getLayer('airports') ? mapA.queryRenderedFeatures(e.point, { layers: ['airports'] }) : [];
     if (air.length) {
         const p = air[0].properties;
+        if (again('air:' + p.code)) return;
         hiCanton('');
         card((b) => { b.append(el('p', 'ch-card-kind', 'Airport ' + p.code), el('h2', null, p.name)); });
         return;
     }
     if (layerOn.weather && wx) {
         const w = mapA.queryRenderedFeatures(e.point, { layers: visible(['wx-dots']) });
-        if (w.length) { hiCanton(''); weatherCard(w[0].properties); return; }
+        if (w.length) { if (again('wx:' + JSON.stringify(w[0].properties))) return; hiCanton(''); weatherCard(w[0].properties); return; }
     }
     if (layerOn.avalanche && avalanche) {
         const a = mapA.queryRenderedFeatures(e.point, { layers: ['avalanche'] });
+        if (a.length && again('aval:' + a[0].properties.i)) return;
         if (a.length && avalancheCard(a[0].properties.i)) { hiCanton(''); return; }
     }
-    const c = cantonAt(e.point);
+    // cantons only from afar: closer in, a tap on the ground is just moving around (it closes a card, nothing more)
+    const c = mapA.getZoom() < CANTON_TAP_ZOOM ? cantonAt(e.point) : null;
     if (!c) { closeCard(); return; }
     const pr = c.properties, f = facts.cantons[pr.code] || {};
     // a second tap on the canton already shown lets it go

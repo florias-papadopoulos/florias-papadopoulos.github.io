@@ -9,7 +9,7 @@
      (national map), Aerial, Relief, trails, slopes, ski and snowshoe routes, glaciers, the old maps (wmts.geo.admin.ch);
      the terrain for 3D (3d.geo.admin.ch); place search, profiles and the nearest stop (api3.geo.admin.ch);
    - this site's own small files: summits, towns, borders and cantons (static/switzerland/, made by tools/swiss-map/);
-   - only when the visitor turns them on: SLF's avalanche bulletin (aws.slf.ch), MeteoSwiss's stations and radar
+   - only when the visitor turns them on: SLF's avalanche bulletin (aws.slf.ch), MeteoSwiss's stations
      (data.geo.admin.ch), the temperature and cloud maps (api.open-meteo.com), NASA's snow cover
      (gibs.earthdata.nasa.gov), the trains for Visitors (transport.opendata.ch), routes along trails (brouter.de,
      OpenStreetMap data) with the official trail closures (ASTRA, through api3.geo.admin.ch). */
@@ -149,9 +149,10 @@ function mendBlank() {
     });
 }
 function oldSource(y) {
-    // the old maps cover Switzerland only: asking beyond it gets errors (400)
+    // the old maps cover Switzerland only: asking beyond it gets errors (400); chold:// (part 10) cuts each tile at
+    // the border, so the faded aerial photo shows around the country
     return { type: 'raster', tileSize: 256, maxzoom: 16, bounds: [5.6, 45.6, 10.8, 48.0], attribution: ATTR,
-             tiles: [WMTS + 'ch.swisstopo.zeitreihen/default/' + y + '1231/3857/{z}/{x}/{y}.png'] };
+             tiles: ['chold://' + y + '/{z}/{x}/{y}'] };
 }
 function overlaySource(layer) {
     return { type: 'raster', tileSize: 256, maxzoom: 17, bounds: BOUNDS, attribution: ATTR,
@@ -412,7 +413,7 @@ function airportZoom() {
 }
 function setBase(key) {
     if (!own(BASES, key) || key === base) return;
-    if (threeD && key !== 'aerial') return;   // 3D shows the aerial photo only (the other pictures are greyed out)
+    if ((threeD || compare) && key !== 'aerial') return;   // 3D and Then and now show the aerial photo only (the other pictures are greyed out)
     base = key;
     document.querySelectorAll('.ch-base').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.base === key)));
     // take the old base map out (a picture, or the light base map's layers) and put the new one in its place
@@ -467,9 +468,9 @@ function tools() {
     dis('ch-time', d || p, d ? why3 : whyP);
     dis('ch-profile', t, whyT);
     document.querySelectorAll('.ch-base').forEach((b) => {
-        const off = d && b.dataset.base !== 'aerial';
+        const off = (d || t) && b.dataset.base !== 'aerial';
         b.disabled = off;
-        b.title = off ? '3D shows the aerial photo only' : '';
+        b.title = off ? (t ? 'Then and now compares with the aerial photo only' : '3D shows the aerial photo only') : '';
     });
 }
 /* the left column holds one sheet at a time: the facts or the layers */
@@ -486,7 +487,7 @@ function sheet(id, open) {
     });
     // a sheet closed by opening another one comes back full size next time
     document.querySelectorAll('.ch-small').forEach((p) => { if (p.hidden) p.classList.remove('ch-small'); });
-    // the Visitors sheet's timers stop with it (its pins stay on the map)
+    // the Places to go sheet's timers stop with it (its pins stay on the map)
     if (visitorsOn && $('ch-visitors') && $('ch-visitors').hidden) showVisitors(false);
 }
 function compass() {
