@@ -175,12 +175,14 @@ guests:
   # the Places tab's legend and filter, and the colour of each place's pin (a place may have several kinds; the first
   # gives its colour). Six kinds, chosen by the site's owner on 2026-11-28.
   kinds:
-    - { id: walk, name: "Walks", short: "Walks", colour: "#4d7c0f" }
-    - { id: hike, name: "Mountain hikes", short: "Hikes", colour: "#b45309" }
-    - { id: winter, name: "Winter", short: "Winter", colour: "#2b6cb0" }
-    - { id: family, name: "Animals and family", short: "Family", colour: "#c0267a" }
-    - { id: culture, name: "Culture and museums", short: "Culture", colour: "#7b3fa0" }
-    - { id: water, name: "Lakes and water", short: "Water", colour: "#0d8a8a" }
+    # colours: the inks of the national map (owner's choice A, 2026-11-28): forest green, rock brown, glacier blue,
+    # the flag red, black, lake blue
+    - { id: walk, name: "Walks", short: "Walks", colour: "#3d7a35" }
+    - { id: hike, name: "Mountain hikes", short: "Hikes", colour: "#8c5a2b" }
+    - { id: winter, name: "Winter", short: "Winter", colour: "#4a8fc4" }
+    - { id: family, name: "Animals and family", short: "Family", colour: "#d52b1e" }
+    - { id: culture, name: "Culture and museums", short: "Culture", colour: "#1d1d1b" }
+    - { id: water, name: "Lakes and water", short: "Water", colour: "#1f6fb2" }
   # getting here (SBB timetable through transport.opendata.ch, checked 2026-11-28 for a Tuesday morning)
   arrival:
     - name: "From Zürich Airport"

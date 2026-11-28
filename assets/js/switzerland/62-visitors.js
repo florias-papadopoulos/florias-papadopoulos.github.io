@@ -1,5 +1,5 @@
 /* Part 62: Visitors, the page's main view, for people visiting St. Gallen: St. Gallen is the base of every trip.
-   "Places to go", a sheet (open at the start, or the sun-and-mountain icon) with three tabs:
+   "Places to go", a sheet (the sun-and-mountain icon; the map opens with it closed) with three tabs:
    - Places (data/switzerland.yaml, guests): grouped by the time it takes from St. Gallen station; chips to tick kinds and
      time groups (nothing ticked shows all), one for a rainy day; switches for the pins, "open this month" and
      the Ostwind area (static/switzerland/ostwind.json, tools/swiss-map/make_ostwind.py). A place opens a panel at the
@@ -384,8 +384,8 @@ function guestCard(i, move) {
         src.append(document.createTextNode(' Path: © '), osm, document.createTextNode(' contributors, BRouter.'));
     }
     b.appendChild(src);
-    // on a phone the panel starts low, so the map and the path stay in sight above it
-    dock.classList.toggle('ch-small', matchMedia('(max-width: 900px)').matches);
+    // the panel starts small (name and key facts), so the map and the trail stay in sight; More shows the rest
+    dock.classList.add('ch-small');
     placeFrom = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
     dock.hidden = false;
     dock.scrollTop = 0;
@@ -623,14 +623,21 @@ function wireVisitors() {
     const btn = $('ch-visitors-btn'), panel = $('ch-visitors');
     btn.addEventListener('click', () => { const on = panel.hidden; sheet('ch-visitors', on); showVisitors(on); });
     $('ch-place-close').addEventListener('click', closePlace);
+    // the button beside the cross: smaller (the panel's head and key facts only), and bigger again
+    $('ch-place-min').addEventListener('click', () => $('ch-place').classList.toggle('ch-small'));
     // the panel made small (its grip) or tall again: the map fits the trail to the room left
-    new MutationObserver(() => { if (vRouteId && !$('ch-place').hidden) setTimeout(() => showVRoute(vRouteId, true), 220); })
+    new MutationObserver(() => {
+        const small = $('ch-place').classList.contains('ch-small'), m = $('ch-place-min');
+        m.firstChild.textContent = small ? 'More' : 'Less';
+        m.setAttribute('aria-expanded', String(!small));
+        m.title = small ? 'Show all the details' : 'Make smaller, to see the trail';
+        if (vRouteId && !$('ch-place').hidden) setTimeout(() => showVRoute(vRouteId, true), 220);
+    })
         .observe($('ch-place'), { attributes: true, attributeFilter: ['class'] });
     $('ch-visitors-close').addEventListener('click', () => { sheet('ch-visitors', false); showVisitors(false); btn.focus(); });
     document.querySelectorAll('.ch-v-tab').forEach((b) => b.addEventListener('click', () => vTab(b.dataset.tab)));
-    // Visitors is the page's main view: it opens at the start (on a phone as a low sheet over the map) unless the
-    // address asks for a map view or a mode of its own; the pins are on from the start and stay until turned off.
-    // Links: #visitors/<place> opens that place's card, #plan=<place>,<place> offers a plan someone sent.
+    // The pins are on from the start and stay until turned off. Links: #visitors/<place> opens that place's panel,
+    // #plan=<place>,<place> offers a plan someone sent.
     const h = location.hash;
     const one = /^#visitors\/([a-z0-9]{1,24})$/.exec(h), sent = /^#plan=([a-z0-9,]{1,1600})$/.exec(h);
     if (sent) {
@@ -641,9 +648,11 @@ function wireVisitors() {
         if (!sharedPlan) history.replaceState(null, '', location.pathname + '#visitors');
         renderPlan(); vPlaces(); vTab('plan');
     }
-    if (!h || h === '#visitors' || one || sent || /,v$/.test(h)) {
+    // the map opens clear (the pins on, the sheet closed: owner's choice); the sheet opens from its icon, or from a link
+    // that asks for it (#visitors, a sent plan, a view saved with it open); a link to one place opens only its panel
+    if (h === '#visitors' || sent || /,v$/.test(h)) {
         sheet('ch-visitors', true);
-        if (matchMedia('(max-width: 900px)').matches && !one && !sent) panel.classList.add('ch-small');
+        if (matchMedia('(max-width: 900px)').matches && !sent) panel.classList.add('ch-small');
         showVisitors(true);
     }
     onLoad.push(() => {
