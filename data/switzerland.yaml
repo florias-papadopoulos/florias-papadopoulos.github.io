@@ -391,7 +391,7 @@ guests:
       link: "https://www.appenzell.ch/en/appenzell.html"
     - id: ebenalp
       hike: "6 km · 2 h 30 to 3 h"
-      grade: T2
+      grade: T3
       line: true
       mins: 52
       months: [1, 2, 3, 5, 6, 7, 8, 9, 10]
@@ -403,7 +403,7 @@ guests:
       lat: 47.28333
       why: "Cable car up the Alpstein, through the Wildkirchli caves to the guesthouse built into the cliff, then up to the Schäfler for the view of the Säntis ridge. In winter: a short groomed path at the top, snowshoes to try for free and a small ski area."
       trip: "52 min to Wasserauen (S21, change at Appenzell), then the cable car"
-      walk: "Loop from the top station about 6 km, 600 m up and down, 2 h 30 to 3 h; mountain trail, the climb above the Äscher is steep and partly exposed (gentler the other way round)"
+      walk: "Loop from the top station about 6 km, 650 m up and down, 2 h 30 to 3 h: from the Äscher along the foot of the Chlus cliffs, then a steep, demanding climb (T3) to the Schäfler; mountain boots"
       ostwind: "train yes, cable car no"
       extra: "Cable car CHF 24 up, CHF 36 return (half with Half Fare)"
       season: "Cable car closed until 24 December 2026, 30 March to 27 April and from 22 November 2027; last ride down 17:30 to 19:00 depending on the month. The loop June to October, when the Äscher and Schäfler inns are open"

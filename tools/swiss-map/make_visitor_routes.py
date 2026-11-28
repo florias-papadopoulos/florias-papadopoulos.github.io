@@ -15,7 +15,9 @@ HIKES = {
     'weieren': [(9.37020, 47.42320), (9.39048, 47.42264), (9.41390, 47.41837), (9.41537, 47.42259)],
     # across the Haggenbrücke (the Ganggelibrugg, OSM way 882503350) from its north end to its south end
     'haggen': [(9.35953, 47.40758), (9.35208, 47.40758), (9.33945, 47.40125), (9.33925, 47.39780)],
-    'ebenalp': [(9.41221, 47.28482), (9.41362, 47.28305), (9.39172, 47.27635), (9.41221, 47.28482)],
+    # from the Äscher along the trail at the foot of the Chlus cliffs, climbing only near the Schäfler (owner's choice,
+    # option 3 of four in .preview/switzerland-style/ebenalp/ebenalp.pdf)
+    'ebenalp': [(9.41221, 47.28482), (9.41362, 47.28305), (9.40470, 47.27894), (9.39993, 47.27681), (9.39172, 47.27635), (9.41221, 47.28482)],
     'seealpsee': [(9.42761, 47.28693), (9.41414, 47.27245)],
     'faelensee': [(9.45327, 47.26067), (9.42477, 47.24730), (9.42679, 47.25367), (9.45781, 47.27091),
                   (9.45682, 47.27382), (9.45681, 47.29669)],
