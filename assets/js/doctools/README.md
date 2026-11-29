@@ -5,9 +5,10 @@ uploaded. Eleven tools: Merge PDFs, Split PDF, Reorder pages, Rotate pages, Comp
 PDF, PDF to Word, Word to PDF, PDF to text, Text to PDF. The plan is kept outside the repository
 (`__NotOnline/file-tools/plan.md`).
 
-Licence: only Compress PDF uses MuPDF, so only its files are under the GNU Affero General Public License 3 or later:
-`compress.js`, `worker.js` and `tools/compress-pdf.js` (built as files of their own, loaded only by that tool). The rest
-of this folder is all rights reserved like the site's other code (LICENSE.md). Engines are served unchanged from
+Licence: Compress PDF uses MuPDF and runs inside the page all tools share, so the shared page code and the Compress
+files are under the GNU Affero General Public License 3 or later: `page.js`, `core/`, `work/netreport.js`, `compress.js`,
+`worker.js` and `tools/compress-pdf.js`. The other tools (the rest of `tools/` and `work/`) never load MuPDF and are all
+rights reserved like the site's other code (LICENSE.md). Engines are served unchanged from
 `static/engines/` (see its README.md for sources, licences and SHA-256).
 
 ## One page, many tools

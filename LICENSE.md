@@ -9,12 +9,14 @@ on 10 November 2026).
 particular the texts, papers, theses, slides, notebooks, photos and pictures, and the games and other code written for
 this site. Please ask before reusing any of it.
 
-**DocTools** (the lab's file tools, `/doctools/`): the code of Compress PDF uses MuPDF and is therefore licensed
-under the GNU Affero General Public License, version 3 or later, not "all rights reserved": `assets/js/doctools/compress.js`,
-`assets/js/doctools/worker.js` and `assets/js/doctools/tools/compress-pdf.js` (built as files of their own, loaded only
-by Compress PDF). MuPDF itself (`static/engines/mupdf-*/`, © Artifex Software, Inc.) is under the same licence; see
-`static/engines/README.md` for its source. The rest of `assets/js/doctools/` (the other tools and the page around them)
-does not use MuPDF and is © Florias Papadopoulos, all rights reserved, like the other code of this site.
+**DocTools** (the lab's file tools, `/doctools/`): Compress PDF uses MuPDF, and it runs inside the page that all the
+tools share, so that page's code and the Compress files are licensed under the GNU Affero General Public License,
+version 3 or later, not "all rights reserved": `assets/js/doctools/page.js`, `assets/js/doctools/core/`,
+`assets/js/doctools/work/netreport.js`, `assets/js/doctools/compress.js`, `assets/js/doctools/worker.js` and
+`assets/js/doctools/tools/compress-pdf.js`. MuPDF itself (`static/engines/mupdf-*/`, © Artifex Software, Inc.) is under
+the same licence; see `static/engines/README.md` for its source. The other tools (the rest of `assets/js/doctools/tools/`
+and `assets/js/doctools/work/`) never load MuPDF and are © Florias Papadopoulos, all rights reserved, like the other code
+of this site.
 
 DocTools' other engines are served unchanged from `static/engines/` under their own licences (details and sources in
 `static/engines/README.md`): pdf.js (© Mozilla and contributors, Apache License 2.0), pdf-lib (© Andrew Dillon, MIT),
