@@ -1,0 +1,6 @@
+{{- /* A tiny script that must run before the first paint, written into the page instead of fetched (a request of its
+       own would hold up the first paint by a round trip). The Content-Security-Policy (layouts/partials/csp.html)
+       allows exactly these bytes by their sha256: csp.html runs the same file through the same minify and
+       fingerprint, and the script tag holds nothing else (no spaces or new lines around the code). */ -}}
+{{- $js := resources.Get . | minify | fingerprint "sha256" -}}
+<script>{{ $js.Content | safeJS }}</script>
