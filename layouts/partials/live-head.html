@@ -16,5 +16,10 @@
 <meta name="theme-color" content="#ffffff">
 <title>{{ .Title }}</title>
 <link rel="icon" href="{{ site.Params.assets.favicon | default "favicon.ico" | absURL }}">
+{{- /* the projector page takes the presenter key: never shown inside a frame (assets/js/site/no-frame.js), before the first paint */}}
+{{- if eq .Layout "present" }}
+{{- $nf := resources.Get "js/site/no-frame.js" | minify | fingerprint }}
+<script src="{{ $nf.RelPermalink }}" integrity="{{ $nf.Data.Integrity }}"></script>
+{{- end }}
 {{- $css := slice (resources.Get "css/core/theme-vars.css") (resources.Get "css/core/reset.css") (resources.Get "css/common/live.css") | resources.Concat "css/live.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">

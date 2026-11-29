@@ -107,6 +107,11 @@
 {{- /* the key's switch between the two sides appears at once: before the first paint, so without defer (assets/js/site/door.js) */}}
 {{- $door := resources.Get "js/site/door.js" | minify | fingerprint }}
 <script src="{{ $door.RelPermalink }}" integrity="{{ $door.Data.Integrity }}"></script>
+{{- /* the pages with an owner key are never shown inside a frame (assets/js/site/no-frame.js); also before the first paint */}}
+{{- if in (slice "stats" "admin") .Layout }}
+{{- $nf := resources.Get "js/site/no-frame.js" | minify | fingerprint }}
+<script src="{{ $nf.RelPermalink }}" integrity="{{ $nf.Data.Integrity }}"></script>
+{{- end }}
 
 {{- /* Favicons */}}
 <link rel="icon" href="{{ site.Params.assets.favicon | default "favicon.ico" | absURL }}">
