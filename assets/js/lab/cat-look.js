@@ -1,5 +1,5 @@
 /* The visitor's chosen look of the cat or dog (localStorage "cat-look", set by the pickers in assets/js/lab/cat-picker.js),
-   applied before anything is drawn: loaded without defer at the top of <body> (layouts/_default/baseof.html).
+   applied before anything is drawn: written into the page at the top of <body> (layouts/_default/baseof.html, via layouts/partials/inline-js.html).
    Only the known looks are applied (the options of the pickers); anything else, or no choice yet, gives the
    calico cat (the first look of the picker).
    A dog look (id starting with "dog-") also sets data-pet="dog": the site's colours turn warm (cat.css) and the

@@ -1,0 +1,20 @@
+{{- /* $...$ and $$...$$ in Markdown (the goldmark passthrough of config.yml): on a page with "math" (the Master
+       projects with formulas, every Toolbox tool) rendered here at build time with KaTeX (transform.ToMath), so the
+       page needs no KaTeX script for them, only its stylesheet and fonts (static/katex). The options are those the
+       browser's auto-render used before (throwOnError false, HTML and MathML), and the <span> around each formula is
+       the one auto-render put there. Hugo's KaTeX (0.169 and 0.170) names a few classes with a "katex-" prefix
+       (katex-base, katex-strut...) that the stylesheet of static/katex (0.16.47) knows without it, so they are
+       renamed back; with that, every formula of the site was checked to be the exact markup KaTeX 0.16.47 makes.
+       Other pages keep the text as written. */ -}}
+{{- $block := eq .Type "block" }}
+{{- if .Page.Param "math" }}
+{{- $opts := dict "displayMode" $block "output" "htmlAndMathml" "throwOnError" false "strict" "warn" }}
+{{- with try (transform.ToMath .Inner $opts) }}
+{{- with .Err }}{{ errorf "KaTeX could not render %q in %s: %s" $.Inner $.Page.Path . }}{{ end -}}
+{{- $re := `(class="(?:[^"]* )?)katex-(base|strut|sizing|fix|inner|vbox|thinbox|overline|underline|tag)([ "])` }}
+{{- $h := replaceRE $re "${1}${2}${3}" (string .Value) | replaceRE $re "${1}${2}${3}" -}}
+<span>{{ $h | safeHTML }}</span>
+{{- end }}
+{{- else }}
+{{- cond $block "$$" "$" }}{{ .Inner | safeHTML }}{{ cond $block "$$" "$" }}
+{{- end -}}

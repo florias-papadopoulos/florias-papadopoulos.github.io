@@ -105,6 +105,13 @@
 
 /* the result */
 .tb-out { margin: 0 0 8px; }
+/* until the tool's deferred scripts have built the form and the result, the empty result keeps a screen's height
+   free: "How it works" and what follows start below the first screen and do not jump down when the form and the
+   result appear (the page's layout shift). Only with JavaScript on; the lab bench builds a tool in place. */
+@media (scripting: enabled) {
+    .tb-page > .tb-out:empty { min-height: 100vh; }
+    #lab-run .tb-out:empty { min-height: 0; }
+}
 .tb-result { padding: 14px 18px; border-left: 3px solid var(--tl-navy); background: #f5f7fb; border-radius: 0 10px 10px 0; }
 .tb-result-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
 .tb-result-label { color: var(--tl-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }

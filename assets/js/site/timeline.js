@@ -1,11 +1,51 @@
-/* Bachelor, Master and Papers tabs (layouts/_default/timeline.html): entries open and close in place, #anchor opens
-   an entry and scrolls to it, the BibTeX of a paper opens with a button and can be copied. */
+/* Bachelor, Master and Papers tabs (layouts/_default/timeline.html): entries open and close in place (they start
+   closed, hidden in the HTML), #anchor opens an entry and scrolls to it, the BibTeX of a paper opens with a button
+   and can be copied. */
 (function () {
     'use strict';
     var list = document.getElementById('tl');
     if (!list) return;
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var DUR = 300;
+
+    /* KaTeX: the formulas are rendered at build time and sit in closed entries, so its stylesheet (data-katex, only
+       on a tab with formulas) is fetched once the page has loaded, or at once when an entry with formulas opens
+       first; such an entry waits for it, so its formulas never show unstyled. Its fonts are fetched when a formula
+       is first shown, or a moment earlier when the pointer or the focus reaches an entry with formulas. */
+    var kcss = list.getAttribute('data-katex'), kready = null;
+    function katexCss() {
+        if (!kcss) return Promise.resolve();
+        if (!kready) kready = new Promise(function (ok) {
+            var l = document.createElement('link');
+            l.rel = 'stylesheet';
+            l.href = kcss;
+            var sri = list.getAttribute('data-katex-integrity');
+            if (sri) l.integrity = sri;
+            l.onload = l.onerror = function () { ok(); };
+            document.head.appendChild(l);
+        });
+        return kready;
+    }
+    function hasMath(entry) { return !!(kcss && entry.querySelector('.katex')); }
+    function warm(e) {
+        var entry = e.target.closest && e.target.closest('.tl-entry');
+        if (!entry || entry._warm || !hasMath(entry)) return;
+        entry._warm = true;
+        katexCss().then(function () {
+            if (document.fonts && document.fonts.load) ['1em KaTeX_Main', 'italic 1em KaTeX_Math'].forEach(function (f) { document.fonts.load(f).catch(function () {}); });
+        });
+    }
+    if (kcss) {
+        list.addEventListener('pointerover', warm);
+        list.addEventListener('pointerdown', warm);
+        list.addEventListener('focusin', warm);
+        var later = function () {
+            if (window.requestIdleCallback) window.requestIdleCallback(katexCss, { timeout: 2000 });
+            else setTimeout(katexCss, 200);
+        };
+        if (document.readyState === 'complete') later();
+        else window.addEventListener('load', later);
+    }
 
     /* tells the cat (assets/js/lab/cat-pages.js) that the page moved under it */
     function changed() { window.dispatchEvent(new Event('tl-change')); }
@@ -49,7 +89,12 @@
 
     list.addEventListener('click', function (e) {
         var btn = e.target.closest('.tl-toggle');
-        if (btn) { var entry = btn.closest('.tl-entry'); setOpen(entry, !isOpen(entry)); return; }
+        if (btn) {
+            var entry = btn.closest('.tl-entry'), open = !isOpen(entry);
+            if (open && hasMath(entry)) katexCss().then(function () { setOpen(entry, true); });
+            else setOpen(entry, open);
+            return;
+        }
         var bib = e.target.closest('.tl-bib-btn');
         if (bib) {
             var box = document.getElementById(bib.getAttribute('aria-controls')), on = bib.getAttribute('aria-expanded') !== 'true';
@@ -90,8 +135,12 @@
         try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
         var entry = id && document.getElementById(id);
         if (!entry || !entry.classList.contains('tl-entry')) return;
-        setOpen(entry, true, true);
-        if (scroll) entry.scrollIntoView({ block: 'start', behavior: smooth && !reduce ? 'smooth' : 'auto' });
+        function go() {
+            setOpen(entry, true, true);
+            if (scroll) entry.scrollIntoView({ block: 'start', behavior: smooth && !reduce ? 'smooth' : 'auto' });
+        }
+        if (hasMath(entry)) katexCss().then(go);
+        else go();
     }
     window.addEventListener('hashchange', function () { fromHash(true, true); });
     fromHash(false);

@@ -20,9 +20,8 @@
 {{- end -}}
 " id="top">
     {{- /* the visitor's chosen look of the cat and play mode (the key in the corner), applied before anything is drawn
-           (no defer) */}}
-    {{- $look := resources.Get "js/lab/cat-look.js" | minify | fingerprint }}
-    <script src="{{ $look.RelPermalink }}" integrity="{{ $look.Data.Integrity }}"></script>
+           (written into the page, allowed by its hash in layouts/partials/csp.html) */}}
+    {{ partial "inline-js.html" "js/lab/cat-look.js" }}
     {{- /* no header: the normal side's pages have their sidebar (site-nav.html; the home page has its band instead), the
            lab's pages theirs (play-nav.html, further down) */}}
     {{- if not (or .IsHome (in (slice "lab" "games" "toolbox" "simple-crypto" "doctools" "switzerland") .Section) (eq .Layout "admin")) }}

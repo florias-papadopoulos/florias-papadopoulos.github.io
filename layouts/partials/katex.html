@@ -1,0 +1,7 @@
+{{- /* KaTeX 0.16.47, served from static/katex (no third-party request); the integrity hashes are computed from the
+       files of the npm release (whose own sha512 was checked). Formulas written in Markdown are rendered at build
+       time (layouts/_default/_markup/render-passthrough.html) and need only the stylesheet and its fonts; the script
+       is for pages whose own scripts draw formulas (the Toolbox, layouts/partials/math.html). */ -}}
+{{- return dict
+    "css" ("katex/katex.min.css" | relURL) "cssIntegrity" "sha384-nH0MfJ44wi1dd7w6jinlyBgljjS8EJAh2JBoRad8a3VDw2K69vfaaqm4WnR+gXtA"
+    "js" ("katex/katex.min.js" | relURL) "jsIntegrity" "sha384-CwjPRVHTvLiMBFjEoij+QZViMV5rhTOIp7CJzl24JEqpRDA1sJFHVXXLURktbYYp" }}

@@ -104,13 +104,12 @@
 <link rel="preload" href="{{ printf "fonts/lmsans/%s.woff2" . | relURL }}" as="font" type="font/woff2" crossorigin>
 {{- end }}{{ end }}
 
-{{- /* the key's switch between the two sides appears at once: before the first paint, so without defer (assets/js/site/door.js) */}}
-{{- $door := resources.Get "js/site/door.js" | minify | fingerprint }}
-<script src="{{ $door.RelPermalink }}" integrity="{{ $door.Data.Integrity }}"></script>
+{{- /* the key's switch between the two sides appears at once: before the first paint, so written into the page
+       (assets/js/site/door.js, allowed by its hash in csp.html) */}}
+{{ partial "inline-js.html" "js/site/door.js" }}
 {{- /* the pages with an owner key are never shown inside a frame (assets/js/site/no-frame.js); also before the first paint */}}
 {{- if in (slice "stats" "admin") .Layout }}
-{{- $nf := resources.Get "js/site/no-frame.js" | minify | fingerprint }}
-<script src="{{ $nf.RelPermalink }}" integrity="{{ $nf.Data.Integrity }}"></script>
+{{ partial "inline-js.html" "js/site/no-frame.js" }}
 {{- end }}
 
 {{- /* Favicons */}}
