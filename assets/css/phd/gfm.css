@@ -22,6 +22,11 @@
 }
 .gfm-intro { max-width: 760px; margin-left: 0; }
 .gfm-app { margin-top: 20px; }
+/* until 50-app.js shows the demo (hidden in the HTML), a screen's height is kept free for it, so the footer does not
+   jump down when it appears (the page's layout shift; the demo is taller than a screen). Only with JavaScript on. */
+@media (scripting: enabled) {
+    .gfm-page:has(> .gfm-app[hidden])::after { content: ""; display: block; height: 100vh; }
+}
 .gfm-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .gfm-ico { flex: none; width: 20px; height: 20px; fill: currentColor; }
 .gfm-ico-alice { color: var(--gfm-alice); }
