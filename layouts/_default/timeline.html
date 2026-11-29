@@ -29,7 +29,12 @@
         {{- end }}
     </header>
 
-    <div class="tl" id="tl">
+    {{- /* entries start closed (hidden), opened by assets/js/site/timeline.js; without JavaScript all stay open. The
+           formulas are rendered at build time; KaTeX's stylesheet is fetched by timeline.js (data-katex) once the
+           page has loaded or an entry with formulas opens, without JavaScript right here. */}}
+    {{- $k := partial "katex.html" . }}
+    <noscript><style>.tl-more[hidden]{display:block}.tl-entry:not(.open) .tl-more{opacity:1}</style>{{ if $math }}<link rel="stylesheet" href="{{ $k.css }}" integrity="{{ $k.cssIntegrity }}">{{ end }}</noscript>
+    <div class="tl" id="tl"{{ if $math }} data-katex="{{ $k.css }}" data-katex-integrity="{{ $k.cssIntegrity }}"{{ end }}>
         {{- range $gi, $g := $groups }}
         {{- $label := $g }}
         {{- with $level }}{{ $label = replaceRE (printf `^%s,\s*` .) "" $g }}{{ end }}
@@ -66,7 +71,7 @@
                             <span class="tl-x" aria-hidden="true"></span>
                         </button>
                     </h3>
-                    <div class="tl-more" id="{{ $id }}-more" role="region" aria-labelledby="{{ $id }}-btn">
+                    <div class="tl-more" id="{{ $id }}-more" role="region" aria-labelledby="{{ $id }}-btn" hidden>
                         <div class="tl-more-in">
                             {{- if $isPaper }}
                             <div class="tl-main">
@@ -148,11 +153,6 @@
         {{- end }}
     </div>
 </div>
-{{- /* closed until opened (without JavaScript everything stays open); #anchor opens its entry right away. No defer:
-       it runs before the entries are drawn. */}}
-{{- $closed := resources.Get "js/site/timeline-closed.js" | minify | fingerprint }}
-<script src="{{ $closed.RelPermalink }}" integrity="{{ $closed.Data.Integrity }}"></script>
-{{- if $math }}{{ partial "math.html" . }}{{ end }}
 {{- $tl := resources.Get "js/site/timeline.js" | minify | fingerprint }}
 <script src="{{ $tl.RelPermalink }}" integrity="{{ $tl.Data.Integrity }}" defer></script>
 {{- end }}

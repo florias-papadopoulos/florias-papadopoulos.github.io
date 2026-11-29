@@ -22,6 +22,10 @@
     <div class="tb-titlebar">{{ partial "tool-art.html" (dict "id" $id "size" 72) }}<h1 class="tl-h1"><span class="tl-h1-text">{{ .Title }}</span></h1></div>
     {{- partial "demo-note.html" . }}
     <p class="tb-lede">{{ .Params.short }}</p>
+    {{- /* KaTeX's stylesheet here and not in the head: what is above is drawn without waiting for it, and the
+           deferred scripts that build the form and result wait for it (layouts/partials/math.html) */}}
+    {{- $k := partial "katex.html" . }}
+    <link rel="stylesheet" href="{{ $k.css }}" integrity="{{ $k.cssIntegrity }}">
 
     <form class="tb-form" id="tb-form" novalidate autocomplete="off"></form>
     <noscript><p class="tb-error">This calculator runs in your browser with JavaScript, which is off.</p></noscript>
