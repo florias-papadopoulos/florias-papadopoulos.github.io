@@ -5,6 +5,9 @@ import { parseRanges, everyN, perPage, pagesOf, rangeName } from "../core/ranges
 import { imageInfo, shown, orientMatrix } from "../core/images.js";
 import { decodeText, wrapText, layoutRuns, groupLines, lineText, linesToText } from "../core/text.js";
 import { paragraphs, headingLevels, imageBoxes } from "../tools/pdfword.js";
+import { pageShapes } from "../tools/pdfshapes.js";
+import { alignedGrid } from "../tools/pdftables.js";
+import { findColumns } from "../tools/pdfcolumns.js";
 
 let fails = 0, checks = 0;
 const eq = (got, want, what) => {
@@ -134,6 +137,28 @@ eq(Array.from(headingLevels(paras)), [[18, 1], [14, 2]], "heading levels by size
 const OPS = { save: 1, restore: 2, transform: 3, paintFormXObjectBegin: 4, paintFormXObjectEnd: 5, paintImageXObject: 6, paintInlineImageXObject: 7 };
 eq(imageBoxes([1, 3, 6, 2, 6], [null, [100, 0, 0, 50, 10, 20], ["img1"], null, ["img2"]], OPS), [[10, 20, 110, 70], [0, 0, 1, 1]], "picture boxes");
 eq(imageBoxes([3, 4, 6, 5], [[2, 0, 0, 2, 0, 0], [[10, 0, 0, 10, 5, 5]], ["i"], null], OPS), [[10, 10, 30, 30]], "picture inside a form");
+
+// PDF to Word: lines drawn, gaps lined up, columns
+const P = Object.assign({}, OPS, { constructPath: 91, stroke: 20, fill: 22, endPath: 28, closeStroke: 21, eoFill: 23, fillStroke: 24, eoFillStroke: 25 });
+const sh = pageShapes([91, 91, 91, 91], [
+    [20, [new Float32Array([0, 10, 100, 1, 200, 100])], null],           // a stroked horizontal line
+    [22, [new Float32Array([0, 50, 0, 1, 51, 0, 1, 51, 300, 1, 50, 300, 4])], null], // a thin filled rectangle: a vertical rule
+    [28, [new Float32Array([0, 0, 0, 1, 500, 0, 1, 500, 500, 4])], null], // a clipping path: not a line
+    [20, [new Float32Array([0, 0, 0, 1, 30, 40])], null],                // a slanted line: a mark of a plot
+], P);
+eq([sh.h.length, sh.v.length, sh.marks.length], [1, 1, 1], "lines, a thin rectangle, no clip, a mark");
+eq(sh.v[0], { x: 50.5, y1: 0, y2: 300 }, "the rule along the long side");
+const row = (y, cells) => ({ y, size: 10, x: cells[0][0], end: cells[cells.length - 1][0] + cells[cells.length - 1][1].length * 5, items: cells.map(([x, s]) => ({ str: s, x, y, w: s.length * 5, size: 10 })) });
+const g = alignedGrid([row(700, [[50, "Name"], [150, "Size"]]), row(686, [[50, "SIFT"], [150, "10000"]]), row(672, [[50, "Deep1B"], [150, "250"]])], { cross: false, gap: 1 });
+eq(g && g.cols.length, 2, "two columns from the gaps");
+eq(g && g.cells.filter((c) => c.c === 1).map((c) => c.items[0].str), ["Size", "10000", "250"], "the second column");
+const prosePiece = (x, y, k) => ({ x, end: x + 230, y, size: 10, items: [{ str: "word ".repeat(9) + k, x, y, w: 230, size: 10 }] });
+const twoCols = [];
+for (let k = 0; k < 30; k++) { twoCols.push(prosePiece(50, 700 - 12 * k, k)); twoCols.push(prosePiece(310, 700 - 12 * k, k)); }
+const gc = findColumns(twoCols);
+eq(gc.length === 1 && gc[0].a >= 280 && gc[0].b <= 310, true, "one gap between two columns of prose");
+const oneCol = Array.from({ length: 40 }, (_, k) => ({ x: 50, end: 540, y: 700 - 12 * k, size: 10, items: [{ str: "word ".repeat(18), x: 50, y: 700 - 12 * k, w: 490, size: 10 }] }));
+eq(findColumns(oneCol).length, 0, "no columns in one column of prose");
 
 console.log(fails ? `${fails} of ${checks} checks failed` : `all ${checks} checks passed`);
 process.exit(fails ? 1 : 0);

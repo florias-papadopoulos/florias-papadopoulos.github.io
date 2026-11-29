@@ -33,8 +33,11 @@ optional `limits` (the honest limits line), and the "How it works" text with the
 - `core/sniff.js`, `core/ranges.js`, `core/images.js`, `core/text.js`: pure logic (type sniffing, page ranges, picture
   sizes and EXIF turns, text decoding, line breaking, text lines from PDF pieces). Tested.
 - `tools/<id>.js`: one module per tool; `tools/index.js` lists them. Helpers: `common.js` (results, ZIP), `pages.js` (the
-  page grid of Reorder and Rotate), `pdftext.js` (text pieces of a page from pdf.js), `pdfword.js` (paragraphs,
-  headings and picture boxes for PDF to Word, pure and tested).
+  page grid of Reorder and Rotate), `pdftext.js` (text pieces of a page from pdf.js). PDF to Word, all pure and
+  tested (no browser needed): `pdfshapes.js` (pictures, rules and plot drawings from the operator list),
+  `pdftables.js` (ruled tables, tables with horizontal rules only, tables without lines), `pdfcolumns.js` (columns
+  and reading order, plots drawn with lines as pictures), `pdfword.js` (paragraphs and headings), `pdfdocx.js` (the
+  Word file); `pdf-to-word.js` exports `readPage(lib, page)` for the Node tests.
 - `work/worker.js`: the PDF worker (bundled with `edit.js`: merge, split, reorder, rotate; `make.js`: pictures and
   text to PDF; `flow.js`: the Word layout). `work/netreport.js`: the first module of every worker.
 - `compress.js`, `worker.js`: Compress PDF's MuPDF worker (AGPL), unchanged in how it works since 2026-11-22.
@@ -100,10 +103,13 @@ Adding a tool: `content/doctools/<id>.md`, `tools/<id>.js`, an entry in `tools/i
 Node 20 or newer, from the repository root:
 
 - `node assets/js/doctools/test/logic.mjs`: sniffing, ranges, picture sizes and EXIF matrices, text layout, PDF to
-  Word paragraphs and headings (67 checks).
+  Word paragraphs, headings, lines drawn, table columns and page columns (73 checks).
 - `node assets/js/doctools/test/work.mjs [x] [out-folder]`: the PDF worker's jobs with the served pdf-lib on PDFs of
   this site: merge (no hidden second copies of pages, links point inside), split (no hidden pages), reorder, delete,
-  rotate, pictures on A4, Letter and own size, text (Greek, form feed, the Courier fallback), the Word layout.
+  rotate, pictures on A4, Letter and own size, text (Greek, form feed, the Courier fallback), the Word layout; and
+  PDF to Word on small PDFs made there (two columns with a title across, a ruled 4 by 3 table with a joined cell, a
+  table without lines, a table inside one column, numbered equations that must stay text), checked in the .docx's
+  document.xml. With a folder of PDFs as first argument, it also converts them and lists the tables found.
 - `node assets/js/doctools/test/run.mjs [out-folder]`: Compress PDF (MuPDF) on four PDFs of this site.
 - In a browser: build with `hugo --destination .preview/build-doctools`, serve that folder, and drive each tool (the
   checks used on 2026-11-29 ran in Chrome headless shell and Firefox: outputs open with poppler, page counts,

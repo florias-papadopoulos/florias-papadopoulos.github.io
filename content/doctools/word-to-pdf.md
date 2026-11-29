@@ -4,7 +4,7 @@ short: "Turn a Word document (.docx) into a PDF."
 description: "Convert a Word document (.docx) to PDF in your browser: the file is never uploaded. Approximate layout."
 weight: 9
 group: to
-limits: "Approximate: headings, paragraphs, bold, italic, lists, simple tables, links and pictures are kept, but not Word's own layout: fonts become Liberation Sans, and headers, footers, columns, text boxes, footnote placement and page numbers are not copied. Only .docx files, not the old .doc."
+limits: "A .docx file does not say where its lines and pages break: Word works that out itself, with its own fonts and layout rules. So this tool lays the content out on its own (text, headings, lists, tables, pictures, in Liberation Sans): the result looks clean but not identical to Word. Only .docx files, not the old .doc."
 ---
 [mammoth](https://github.com/mwilliamson/mammoth.js) reads the Word file and keeps its structure: headings, paragraphs, lists, tables, pictures and links. DocTools then sets this on PDF pages with [pdf-lib](https://pdf-lib.js.org/), in the Liberation Sans font (Latin, Greek and Cyrillic letters). The result is a clean, readable PDF with selectable text, not a copy of how Word shows the document; for that, Word itself (File, Save as PDF) is the best tool.
 
