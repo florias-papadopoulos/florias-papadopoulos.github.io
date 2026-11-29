@@ -29,9 +29,6 @@ jobs:
     timeout-minutes: 10
     # the token lives in this environment; in Settings > Environments it is limited to the master branch
     environment: cloudflare
-    env:
-      # exact wrangler version (change on purpose, together with package.json)
-      WRANGLER_VERSION: 4.153.0
     steps:
       # actions pinned to the exact commit of their release, as in hugo.yml
       - name: Checkout
@@ -44,7 +41,12 @@ jobs:
           node-version: 22
       - name: Tests
         run: node test/run.js
+      # wrangler and every package it needs, exactly as recorded in package-lock.json (each checked against its
+      # integrity hash); fails if package.json and the lockfile disagree. To change the wrangler version: edit
+      # package.json, run `npm install --package-lock-only` in tools/workers/live, commit both files.
+      - name: Install wrangler from the lockfile
+        run: npm ci --no-audit --no-fund
       - name: Deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx --yes "wrangler@${WRANGLER_VERSION}" deploy
+        run: npx --no-install wrangler deploy

@@ -11,7 +11,7 @@ talks on `/live/admin/` and runs them from
 ## One-time setup (on your own computer, not on the server)
 
 Wrangler needs a recent Node (20 or later); the server's node is too old.
-
+1. In this folder: `npm ci` (installs wrangler and its packages exactly as in `package-lock.json`; the deploy workflow does the same).
 1. In this folder: `npm install` (installs wrangler locally).
 2. `npx wrangler login`: opens the browser, log in to the Cloudflare account of the visit counter.
 3. Make a presenter key in your own terminal, for example
