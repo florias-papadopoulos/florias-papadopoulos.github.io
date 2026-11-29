@@ -16,6 +16,8 @@
 #
 # A \cvitem (left label, plain text, no full stop) is { date, text }. { heading: ... } is a \subsection.
 # Every field is Markdown (*italic*, [link](url)). Keep it in step with the LaTeX source of the PDF.
+# After a change, run `python3 tools/subset_cv_fonts.py --check` (and without --check when it reports a missing
+# character): the page's font files hold only the characters the CV uses.
 sections:
   - title: Education
     entries:

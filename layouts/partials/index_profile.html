@@ -57,7 +57,7 @@
             {{- $img := $e.image | default $fallback }}
             <li class="hn-item">
                 {{- with $img }}
-                <img class="hn-pic" src="{{ if hasPrefix . "http" }}{{ . }}{{ else }}{{ . | relURL }}{{ end }}" alt="{{ $e.alt | default "" }}" width="60" height="40" loading="lazy" decoding="async" draggable="false">
+                {{ partial "thumb.html" (dict "src" . "class" "hn-pic" "alt" $e.alt "w" 60 "h" 40 "widths" (slice 60 120) "ratio" (div 2.0 3) "sizes" "(max-width: 720px) 52px, 60px" "nodrag" true) }}
                 {{- else }}<span class="hn-pic" aria-hidden="true"></span>{{ end }}
                 <div class="hn-body">
                     <time class="hn-date">{{ $e.date }}</time>
@@ -111,7 +111,7 @@
                 {{- range $g.items }}
                 <li class="hw-tile" data-g="{{ $g.key }}">
                     <a href="{{ .href }}">
-                        {{- with .p.Params.preview }}<img src="{{ . | relURL }}" alt="" width="128" height="76" loading="lazy" decoding="async" draggable="false">{{ else }}<span class="hw-noimg" aria-hidden="true"></span>{{ end }}
+                        {{- with .p.Params.preview }}{{ partial "thumb.html" (dict "src" . "w" 128 "h" 76 "widths" (slice 160 256 320) "sizes" "(min-width: 1100px) 160px, (max-width: 720px) 118px, 128px" "nodrag" true) }}{{ else }}<span class="hw-noimg" aria-hidden="true"></span>{{ end }}
                         <span class="hw-title">{{ .p.Title }}</span>
                         <span class="hw-sub">{{ .sub }}</span>
                     </a>

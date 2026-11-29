@@ -6,7 +6,8 @@
      that is too long, as TeX does, and lines TeX could not narrow enough run a little past the column, as there
      12pt text on 14.5pt lines, \small 10.95pt on 13.6pt lines, 0.25em (3pt) after every entry
    The font is Latin Modern Sans in its optical sizes as LaTeX picks them (static/fonts/lmsans, GUST font licence):
-   LMSans10 below 11pt, LMSans12 up to 15.5pt, LMSans17 above; bold is always the 10pt design.
+   LMSans10 below 11pt, LMSans12 up to 15.5pt, LMSans17 above; bold is always the 10pt design. The files hold only the
+   characters the page uses: tools/subset_cv_fonts.py rebuilds them after a change to data/cv.yaml.
    Colours: moderncv red's color1 (0.95, 0.20, 0.20), color2 (0.45 grey), and xcolor's gray and darkgray for the name.
    Phones (narrower than the PDF): the same type, the dates above each entry instead of beside it. */
 @font-face { font-family: "LMSans10"; src: url("/fonts/lmsans/lmsans10-regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }

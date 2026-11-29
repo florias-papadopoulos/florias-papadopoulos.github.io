@@ -45,7 +45,10 @@
         });
     }
     var cards = MAPS.map(function (m, i) {
-        load(m);
+        /* the picture needs only the road; the scenery (prep, the slow part of starting the game) only for the tracks
+           whose picture shows some of it (thumbPrep). Every track gets its full load() when it is chosen. */
+        build(m);
+        if (m.thumbPrep) m.prep();
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'kk-map';
         b.innerHTML = '<canvas width="240" height="180"></canvas><b></b><small></small><small class="kk-mbest"></small>';

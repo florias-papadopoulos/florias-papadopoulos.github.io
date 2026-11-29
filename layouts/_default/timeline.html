@@ -52,7 +52,7 @@
                     <h3 class="tl-head">
                         <button class="tl-toggle" type="button" id="{{ $id }}-btn" aria-expanded="false" aria-controls="{{ $id }}-more">
                             {{- with .Params.preview }}
-                            <img class="tl-thumb" src="{{ . | relURL }}" alt="" width="320" height="200" loading="lazy" decoding="async">
+                            {{ partial "thumb.html" (dict "src" . "class" "tl-thumb" "w" 320 "h" 200 "widths" (slice 128 256) "sizes" "(max-width: 720px) 76px, (max-width: 900px) 104px, 128px") }}
                             {{- end }}
                             <span class="tl-text">
                                 <span class="tl-kicker">{{ $kicker }}</span>

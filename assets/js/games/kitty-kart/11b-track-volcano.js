@@ -247,6 +247,7 @@
             });
             drawParts('lava');
         },
+        thumbPrep: true,  /* the picture shows the scenery of prep() */
         thumbDeco: function (g) {  /* the picker: the lava rivers and the volcano with its glowing crater */
             g.lineCap = g.lineJoin = 'round';
             this.rivers.forEach(function (pts) {

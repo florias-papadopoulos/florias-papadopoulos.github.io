@@ -10,7 +10,7 @@
     <ul class="phd-cards">
         {{- range .RegularPages.ByWeight }}
         <li><a class="phd-card" href="{{ .RelPermalink }}">
-            {{- with .Params.preview }}<img src="{{ . | relURL }}" alt="" width="320" height="200" loading="lazy" decoding="async">{{ end }}
+            {{- with .Params.preview }}{{ partial "thumb.html" (dict "src" . "w" 320 "h" 200 "widths" (slice 320 480 640) "sizes" "(max-width: 700px) calc(100vw - 50px), 320px") }}{{ end }}
             <span class="phd-card-title">{{ .Title }}</span>
             {{- with .Params.blurb }}<span class="phd-card-sub">{{ . | markdownify }}</span>{{ end }}
         </a></li>

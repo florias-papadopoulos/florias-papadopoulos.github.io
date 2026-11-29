@@ -302,6 +302,7 @@
             c.slip = Math.max(c.slip, 0.45);
             c.vx += Math.cos(th) * 150 * dt; c.vy += Math.sin(th) * 150 * dt;
         },
+        thumbPrep: true,  /* the picture shows the scenery of prep() */
         thumbDeco: function (g) {  /* the picker: trees, the pond, the barn and the sunflowers */
             this.trees.forEach(function (t) { circle(g, t.x, t.y, t.r * 1.5, t.c ? '#f4b6cc' : '#6fbf62'); });
             var q = this.pond;
