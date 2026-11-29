@@ -4,7 +4,9 @@
        assets/js/switzerland/ joined in order, see the README there; styles
        assets/css/common/switzerland.css). The flag button asks first (assets/js/site/flag.js); a visitor who arrives
        here some other way gets the same question on this page, over the still map (static/switzerland/map.svg,
-       loaded only then), and nothing is loaded from swisstopo before they agree.
+       loaded only then: lazy on purpose, as fetching it at once with high priority made the question itself and the
+       consented map start later on a phone, speed test 2026-11-30), and nothing is loaded from swisstopo before they
+       agree.
        Facts in data/switzerland.yaml (each checked against two sources). */ -}}
 {{- $d := hugo.Data.switzerland }}
 {{- $eng := site.Params.switzerland }}
@@ -14,7 +16,7 @@
      data-decoder="{{ printf "engines/%s/index.js" $eng.decoder | relURL }}"
      data-cantons="{{ "switzerland/cantons.json" | relURL }}" data-border="{{ "switzerland/border.json" | relURL }}"
      data-ostwind="{{ "switzerland/ostwind.json" | relURL }}" data-vroutes="{{ "switzerland/visitor-routes.json" | relURL }}" data-photos="{{ "switzerland/places/" | relURL }}" data-lightbase="{{ "switzerland/lightbase.json" | relURL }}"
-     data-cantons-fine="{{ "switzerland/cantons-fine.json" | relURL }}" data-border-fine="{{ "switzerland/border-fine.json" | relURL }}"
+     data-fine="{{ "switzerland/fine-lines.json" | relURL }}"
      data-peaks="{{ "switzerland/peaks.json" | relURL }}" data-towns="{{ "switzerland/towns.json" | relURL }}" data-home="{{ "" | relURL }}">
 
     {{- /* before the visitor agrees: the drawn map and the question */}}
