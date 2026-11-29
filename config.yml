@@ -169,6 +169,12 @@ params:
   # DocTools (/doctools/, a lab tab): the engines it loads from static/engines/ (see static/engines/README.md)
   doctools:
     mupdf: "engines/mupdf-1.28.6/mupdf.js"
+    pdfjs: "engines/pdfjs-6.5.438/"
+    pdflib: "engines/pdf-lib-1.17.1/pdf-lib.esm.min.js"
+    fontkit: "engines/pdf-lib-fontkit-1.1.1/fontkit.umd.min.js"
+    mammoth: "engines/mammoth-1.13.0/mammoth.browser.min.js"
+    docx: "engines/docx-9.15.4/index.mjs"
+    fflate: "engines/fflate-0.8.3/browser.js"
   # the Switzerland page's live map (assets/js/switzerland/): its engines, folders in static/engines
   switzerland:
     maplibre: "maplibre-gl-6.16.0"

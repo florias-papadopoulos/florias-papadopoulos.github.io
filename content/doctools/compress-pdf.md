@@ -1,6 +1,8 @@
 ---
 title: "Compress PDF"
 short: "Make a PDF smaller. The pictures shrink, the text stays sharp."
+weight: 5
+group: edit
 description: "Make a PDF smaller in your browser: the file is never uploaded. Three levels, from lossless to strong."
 ---
 The PDF is opened by [MuPDF](https://mupdf.com/), a PDF engine that runs here in your browser as WebAssembly. It is downloaded from this site the first time you use the tool (about 5 MB) and then kept by your browser.

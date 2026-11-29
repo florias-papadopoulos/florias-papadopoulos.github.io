@@ -1,0 +1,91 @@
+{{- /* DocTools: the one page every DocTools address shows (layouts/doctools/list.html for /doctools/, single.html for a
+       tool). The tools switch inside this page (assets/js/doctools/core/app.js), so a result can go on to another tool
+       without being stored anywhere: every page carries the front page, the tool frame, the list of tools
+       (data-registry) and each tool's "How it works" text (<template>s).
+       Scripts: page.js bundled with core/ and tools/ (js.Build); the PDF worker (work/worker.js, bundled), the
+       requests reporter that every worker imports first (work/netreport.js), Compress PDF's own module and its MuPDF
+       worker (AGPL, built apart). Workers are started from blob: URLs by the page so that they keep this page's
+       Content-Security-Policy (head.html adds 'wasm-unsafe-eval' and worker-src blob: for this section). Engines come
+       from static/engines/ (params.doctools in config.yml). See assets/js/doctools/README.md. */ -}}
+{{- $sec := site.GetPage "/doctools" }}
+{{- $tools := $sec.RegularPages.ByWeight }}
+{{- $isTool := .IsPage }}
+{{- $tool := "" }}{{ if $isTool }}{{ $tool = .File.ContentBaseName }}{{ end }}
+{{- $opts := dict "format" "esm" "target" "es2019" "minify" true }}
+{{- $js := resources.Get "js/doctools/page.js" | js.Build (dict "format" "iife" "target" "es2019" "minify" true "targetPath" "js/doctools/app.js") | fingerprint }}
+{{- $work := resources.Get "js/doctools/work/worker.js" | js.Build (merge $opts (dict "targetPath" "js/doctools/work.js")) | fingerprint }}
+{{- $netr := resources.Get "js/doctools/work/netreport.js" | js.Build (merge $opts (dict "targetPath" "js/doctools/netreport.js")) | fingerprint }}
+{{- $comp := resources.Get "js/doctools/tools/compress-pdf.js" | js.Build (merge $opts (dict "targetPath" "js/doctools/compress-tool.js")) | fingerprint }}
+{{- $cwork := slice (resources.Get "js/doctools/compress.js") (resources.Get "js/doctools/worker.js") | resources.Concat "js/doctools/worker.bundle.js" | minify | fingerprint }}
+{{- $p := site.Params.doctools }}
+{{- $eng := dict "mupdf" ($p.mupdf | relURL) "pdfjs" ($p.pdfjs | relURL) "pdflib" ($p.pdflib | relURL) "fontkit" ($p.fontkit | relURL) "mammoth" ($p.mammoth | relURL) "docx" ($p.docx | relURL) "fflate" ($p.fflate | relURL) "work" $work.RelPermalink "netreport" $netr.RelPermalink "compress" $comp.RelPermalink "compressWorker" $cwork.RelPermalink }}
+{{- $reg := slice }}
+{{- range $tools }}{{ $reg = $reg | append (dict "id" .File.ContentBaseName "title" .Title "short" .Params.short "url" .RelPermalink "limits" (.Params.limits | default "")) }}{{ end }}
+{{- $counter := "" }}{{ with site.Params.statsEndpoint }}{{ with urls.Parse . }}{{ $counter = .Host }}{{ end }}{{ end }}
+{{- $mupdfVer := replaceRE `.*mupdf-([0-9.]+)/.*` "$1" $p.mupdf }}
+{{- $mupdfLic := printf `<p class="dt-licence">MuPDF is made by Artifex Software and is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License 3</a> (<a href="%s">the licence as served with it</a>). The copy used here is the unchanged npm release <a href="https://www.npmjs.com/package/mupdf/v/%s">mupdf %s</a> (<a href="https://cgit.ghostscript.com/mupdf.git/">MuPDF's source</a>). This tool's own code uses it, so it is under the same licence: <a href="https://github.com/florias-papadopoulos/florias-papadopoulos.github.io/tree/master/assets/js/doctools">source</a>.</p>` (path.Join (path.Dir $p.mupdf) "LICENSE" | relURL) $mupdfVer $mupdfVer | safeHTML }}
+{{- $groups := slice (dict "id" "edit" "name" "Edit PDFs") (dict "id" "from" "name" "From PDF") (dict "id" "to" "name" "To PDF") }}
+<div class="tl-page dt-page" id="dt-app" data-tool="{{ $tool }}" data-title="{{ $sec.Title }}" data-site="{{ site.Title }}" data-home="{{ $sec.RelPermalink }}" data-counter="{{ $counter }}" data-engines="{{ $eng | jsonify }}" data-registry="{{ $reg | jsonify }}">
+    <nav class="dt-crumbs" id="dt-crumbs" aria-label="Breadcrumb"{{ if not $isTool }} hidden{{ end }}><a href="{{ $sec.RelPermalink }}">DocTools</a></nav>
+    <header class="lab-head">
+        <h1 class="tl-h1"><span class="tl-h1-text" id="dt-title">{{ .Title }}</span></h1>
+        <div class="dt-lede" id="dt-lede">{{ if $isTool }}{{ .Params.short }} Your file stays on your device.{{ else }}{{ .Content }}{{ end }}</div>
+    </header>
+    <noscript><p class="dt-err">These tools run in your browser with JavaScript, which is off.</p></noscript>
+
+    <section class="dt-front" id="dt-front"{{ if $isTool }} hidden{{ end }} aria-label="Choose a file or a tool">
+        <label class="dt-drop" id="dt-fdrop" for="dt-ffile">
+            <input type="file" id="dt-ffile" multiple>
+            <b>Choose a file</b>
+            <span>or drop it here: DocTools sees what kind of file it is and shows the tools for it</span>
+        </label>
+        <div class="dt-fmatch" id="dt-fmatch" aria-live="polite" hidden></div>
+        {{- range $groups }}{{ $g := .id }}
+        <h2 class="dt-h2">{{ .name }}</h2>
+        <ul class="dt-tools">
+            {{- range where $tools "Params.group" $g }}
+            <li class="dt-tool"><a href="{{ .RelPermalink }}" data-dt="{{ .File.ContentBaseName }}">{{ .Title }}</a><span>{{ .Params.short }}</span></li>
+            {{- end }}
+        </ul>
+        {{- end }}
+    </section>
+
+    <section class="dt-ui" id="dt-ui"{{ if not $isTool }} hidden{{ end }} aria-label="The tool">
+        <p class="dt-limits" id="dt-limits" hidden></p>
+        <div class="dt-opts" id="dt-opts"></div>
+        <label class="dt-drop" id="dt-drop" for="dt-file">
+            <input type="file" id="dt-file">
+            <b id="dt-drop-title">Choose a file</b>
+            <span id="dt-drop-hint">or drop it here</span>
+        </label>
+        <ul class="dt-files" id="dt-inputs" aria-live="polite" hidden></ul>
+        <div class="dt-view" id="dt-view"></div>
+        <div class="dt-actions">
+            <button type="button" class="dt-run" id="dt-run" disabled>Run</button>
+            <button type="button" class="dt-clear" id="dt-clear" title="Forget every file and result on this page">Clear</button>
+        </div>
+        <p class="dt-msgline" id="dt-msg" role="status" hidden></p>
+        <div class="dt-prog" id="dt-prog" hidden><span></span><progress class="dt-bar"></progress></div>
+        <ul class="dt-results" id="dt-results" aria-live="polite" hidden></ul>
+    </section>
+
+    <section class="dt-net" id="dt-net" hidden aria-labelledby="dt-h-net">
+        <h2 class="dt-h2" id="dt-h-net">Where your files went</h2>
+        <p>Nowhere. They are read and worked on by this page, on your device.</p>
+        <p id="dt-net-count"></p>
+        <ul class="dt-net-list" id="dt-net-list" hidden></ul>
+    </section>
+
+    <section class="dt-about" aria-label="How it works">
+        <div id="dt-about-body">
+            {{- if $isTool }}<h2 class="dt-h2">How it works</h2>{{ .Content }}{{ if eq $tool "compress-pdf" }}{{ $mupdfLic }}{{ end }}
+            {{- else }}<h2 class="dt-h2">How this works</h2>{{ $sec.Params.how | markdownify }}{{ end }}
+        </div>
+    </section>
+    <template id="dt-about-front"><h2 class="dt-h2">How this works</h2>{{ $sec.Params.how | markdownify }}</template>
+    {{- range $tools }}
+    <template id="dt-about-{{ .File.ContentBaseName }}"><h2 class="dt-h2">How it works</h2>{{ .Content }}{{ if eq .File.ContentBaseName "compress-pdf" }}{{ $mupdfLic }}{{ end }}</template>
+    {{- end }}
+</div>
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+

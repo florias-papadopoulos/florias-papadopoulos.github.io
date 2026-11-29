@@ -1,6 +1,9 @@
-/* DocTools (/doctools/, a lab tab): the list of tools (layouts/doctools/list.html) and a tool page
-   (layouts/doctools/single.html, behaviour in assets/js/doctools/page.js). Plain and typographic like the Toolbox;
-   colour tokens from timeline.css. */
+/* DocTools (/doctools/, a lab tab): the front page with its drop zone and the list of tools, and the tool frame
+   (both in layouts/partials/doctools/app.html, behaviour in assets/js/doctools/core/app.js). Plain and typographic
+   like the Toolbox; colour tokens from timeline.css. Light only. */
+
+/* the reset makes sections and labels blocks; hidden parts of DocTools must stay hidden */
+.dt-page [hidden] { display: none !important; }
 
 html[data-mode="play"] body:has(.dt-page) { --sec: #2563eb; --sec-glow: rgba(37, 99, 235, 0.13); }
 
@@ -56,8 +59,100 @@ html[data-mode="play"] body:has(.dt-page) { --sec: #2563eb; --sec-glow: rgba(37,
 .dt-about a { color: var(--tl-navy); }
 .dt-licence { color: var(--tl-muted); font-size: 14px; }
 
+/* the front page */
+.dt-front > .dt-h2 { margin-top: 26px; }
+.dt-fmatch { margin: 14px 0 0; color: var(--tl-text); font-size: 15.5px; line-height: 1.55; }
+.dt-fseen { margin: 0 0 8px; padding: 0; list-style: none; color: var(--tl-muted); font-size: 14.5px; }
+.dt-ftools { margin: 0 0 10px; }
+.dt-ftools b { display: block; margin-bottom: 6px; color: var(--tl-ink); }
+.dt-fbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.dt-fbtn { padding: 7px 14px; border: 1px solid var(--sec); border-radius: 6px; background: #fff; color: var(--sec); font: inherit; font-weight: 600; cursor: pointer; }
+.dt-fbtn:hover { background: color-mix(in srgb, var(--sec) 7%, #fff); }
+
+/* the tool frame: limits, options, files, actions, results */
+.dt-limits { margin: -8px 0 18px; padding: 8px 12px; border-left: 3px solid #d97706; background: #fffbeb; color: var(--tl-text); font-size: 14.5px; line-height: 1.5; }
+.dt-opts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 26px; margin: 0 0 16px; }
+.dt-opts:empty { display: none; }
+.dt-opts > .dt-levels, .dt-opts > .dt-hint, .dt-opts > .dt-row { flex: 1 1 100%; }
+.dt-choice { margin: 0; padding: 0; border: 0; min-width: 0; }
+.dt-choice legend, .dt-field > span { display: block; margin: 0 0 5px; padding: 0; color: var(--tl-ink); font-weight: 700; font-size: 14.5px; }
+.dt-opt { display: flex; align-items: center; gap: 7px; margin: 0 0 4px; color: var(--tl-text); font-size: 15px; cursor: pointer; }
+.dt-opt input, .dt-check input { margin: 0; accent-color: var(--sec); }
+.dt-field { display: block; }
+.dt-field select, .dt-text, .dt-num { padding: 6px 8px; border: 1px solid var(--tl-rule); border-radius: 6px; background: #fff; color: var(--tl-ink); font: inherit; font-size: 15px; }
+.dt-text { width: min(320px, 100%); }
+.dt-num { width: 90px; }
+.dt-choice .dt-text { display: block; margin: 4px 0 0 22px; width: min(280px, calc(100% - 22px)); }
+.dt-bad { border-color: #b91c1c !important; box-shadow: 0 0 0 1px #b91c1c; }
+.dt-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 22px; }
+.dt-row > .dt-hint { flex: 1 1 100%; }
+.dt-check { display: flex; align-items: center; gap: 7px; color: var(--tl-text); font-size: 15px; cursor: pointer; }
+.dt-hint { margin: 0; color: var(--tl-muted); font-size: 14px; line-height: 1.5; }
+
+.dt-file-btns { display: flex; flex: none; gap: 2px; margin-left: auto; }
+.dt-file-btns .dt-remove { margin: 0; }
+.dt-remove:disabled { opacity: 0.3; cursor: default; }
+.dt-grip { flex: none; color: var(--tl-muted); font-size: 14px; cursor: grab; }
+.dt-sortable { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.dt-dragging { position: relative; z-index: 5; opacity: 0.92; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18); cursor: grabbing; }
+.dt-sortable.dt-dragging { background: #fff; }
+
+.dt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 16px 0 0; }
+.dt-run { padding: 8px 20px; border: 0; border-radius: 6px; background: var(--sec); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.dt-run:hover { filter: brightness(1.1); }
+.dt-run:disabled { opacity: 0.45; cursor: default; filter: none; }
+.dt-run[hidden] { display: none; }
+.dt-clear { padding: 7px 14px; border: 1px solid var(--tl-rule); border-radius: 6px; background: #fff; color: var(--tl-text); font: inherit; cursor: pointer; }
+.dt-clear:hover { border-color: var(--tl-muted); color: var(--tl-ink); }
+.dt-msgline { margin: 12px 0 0; color: var(--tl-text); font-size: 15px; line-height: 1.5; }
+.dt-prog { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 12px 0 0; color: var(--tl-text); font-size: 14.5px; }
+.dt-prog[hidden] { display: none; }
+.dt-link { padding: 0; border: 0; background: none; color: var(--tl-navy); font: inherit; text-decoration: underline; cursor: pointer; }
+.dt-link:hover { color: var(--sec); }
+
+.dt-results { margin: 18px 0 0; padding: 0; list-style: none; }
+.dt-result { padding: 12px 0; border-top: 1px solid var(--tl-line); }
+.dt-result:last-child { border-bottom: 1px solid var(--tl-line); }
+.dt-next { margin: 8px 0 0; color: var(--tl-muted); font-size: 14.5px; line-height: 1.7; }
+.dt-pvs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 10px 0 0; }
+.dt-pvs:empty { display: none; }
+.dt-pv { margin: 0; text-align: center; }
+.dt-pv figcaption { color: var(--tl-muted); font-size: 12.5px; }
+.dt-pv-more { color: var(--tl-muted); font-size: 13.5px; }
+.dt-thumb { display: block; height: auto; border: 1px solid var(--tl-rule); background: #fff; }
+.dt-pv-text { flex: 1 1 100%; max-height: 240px; margin: 0; padding: 10px 12px; overflow: auto; border: 1px solid var(--tl-rule); border-radius: 6px; background: #fff; color: var(--tl-ink); font-size: 13px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* the grid of pages (Reorder pages, Rotate pages) */
+.dt-view:empty { display: none; }
+.dt-view { margin: 14px 0 0; }
+.dt-gridbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 8px; color: var(--tl-text); font-size: 14.5px; }
+.dt-view > .dt-hint { margin: 0 0 8px; }
+.dt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.dt-tile { display: flex; flex-direction: column; align-items: center; padding: 8px 6px 6px; border: 1px solid var(--tl-rule); border-radius: 8px; background: #fff; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.dt-grid .dt-tile { cursor: grab; }
+.dt-frame { display: flex; align-items: center; justify-content: center; width: 120px; height: 150px; }
+.dt-frame .dt-thumb { max-width: 110px; max-height: 146px; width: auto !important; transform: rotate(var(--turn, 0deg)); transition: transform 0.15s; }
+.dt-frame.dt-sideways .dt-thumb { max-width: 146px; max-height: 110px; }
+.dt-frame.dt-sideways { width: 150px; height: 150px; }
+.dt-tile-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px; margin-top: 4px; }
+.dt-tile-num { min-width: 24px; color: var(--tl-ink); font-weight: 600; font-size: 13.5px; }
+.dt-tbtn { min-width: 30px; padding: 3px 7px; border: 1px solid var(--tl-line); border-radius: 6px; background: #fff; color: var(--tl-text); font: inherit; font-size: 14px; line-height: 1.2; cursor: pointer; }
+.dt-tbtn:hover { border-color: var(--sec); color: var(--sec); }
+
 @media (max-width: 700px) {
     .dt-levels { grid-template-columns: minmax(0, 1fr); }
     .dt-tool { grid-template-columns: minmax(0, 1fr); }
     .dt-drop { min-height: 120px; }
+    .dt-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+    .dt-frame { width: 104px; height: 130px; }
+    .dt-frame .dt-thumb { max-width: 100px; max-height: 128px; }
+    .dt-frame.dt-sideways { width: 130px; height: 130px; }
+    .dt-frame.dt-sideways .dt-thumb { max-width: 128px; max-height: 100px; }
+}
+
+/* phones: under 16 px, iPhones zoom in on a form control and stay zoomed */
+@media (pointer: coarse) {
+    .dt-field select, .dt-text, .dt-num, .dt-clear, .dt-run, .dt-fbtn, .dt-link, .dt-tbtn { font-size: 16px; }
+    .dt-remove { padding: 4px 10px; }
+    .dt-tbtn { min-width: 36px; min-height: 34px; }
 }

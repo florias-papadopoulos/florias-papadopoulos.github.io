@@ -1,20 +1,8 @@
 {{- /* DocTools (/doctools/, a lab tab): tools for documents that run in the visitor's browser, nothing uploaded.
-       This page lists the tools (the pages of content/doctools/); each tool is layouts/doctools/single.html.
+       The front page: one drop zone that recognises a file and offers the tools for it, and the list of tools (the
+       pages of content/doctools/). The page itself, shared with every tool page: layouts/partials/doctools/app.html.
        Code and rules: assets/js/doctools/README.md. Styles: assets/css/common/doctools.css. */ -}}
 {{- define "main" }}
-<div class="tl-page dt-page">
-    <header class="lab-head">
-        <h1 class="tl-h1"><span class="tl-h1-text">{{ .Title }}</span></h1>
-        <div class="dt-lede">{{ .Content }}</div>
-    </header>
-    <ul class="dt-tools">
-        {{- range .Pages.ByWeight }}
-        <li class="dt-tool">
-            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-            <span>{{ .Params.short }}</span>
-        </li>
-        {{- end }}
-    </ul>
-</div>
+{{ partial "doctools/app.html" . }}
 {{ partial "cat.html" (dict "world" "pages") }}
 {{- end }}

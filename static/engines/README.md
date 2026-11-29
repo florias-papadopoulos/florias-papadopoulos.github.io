@@ -29,6 +29,52 @@ against the tarball, copy `dist/mupdf.js`, `dist/mupdf-wasm.js`, `dist/mupdf-was
 into a new folder `mupdf-<version>`, update `params.doctools.mupdf` in config.yml and this file, run the
 DocTools tests (assets/js/doctools/README.md), then delete the old folder.
 
+## pdfjs-6.5.438, pdf-lib-1.17.1, pdf-lib-fontkit-1.1.1, mammoth-1.13.0, docx-9.15.4, fflate-0.8.3
+
+The other engines of DocTools (assets/js/doctools/README.md), each loaded only by the tools that need it (paths in
+`params.doctools`, config.yml). All are unchanged copies from their npm packages; each tarball was checked against
+`npm view <name>@<version> dist.integrity` (all matched on 2026-11-29).
+
+- **pdf.js 6.5.438** (Mozilla, Apache 2.0, `LICENSE`; https://github.com/mozilla/pdf.js): npm `pdfjs-dist`, integrity
+  `sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA==`. Served:
+  `legacy/build/pdf.min.mjs` and `legacy/build/pdf.worker.min.mjs` (the legacy build, which also runs in browsers a
+  few versions old, e.g. older iPhones), and the folders `cmaps/`, `standard_fonts/` (with the Liberation Sans fonts,
+  SIL Open Font License, `standard_fonts/LICENSE_LIBERATION`, also used by Word to PDF and Text to PDF), `iccs/` and
+  `wasm/` without `quickjs-eval.*` (the scripting sandbox, not used). Licences of the decoders in `wasm/LICENSE_*`.
+- **pdf-lib 1.17.1** (Andrew Dillon, MIT, `LICENSE.md`; https://github.com/Hopding/pdf-lib): `dist/pdf-lib.esm.min.js`,
+  integrity `sha512-V/mpyJAoTsN4cnP31vc0wfNA1+p20evqqnap0KLoRUN0Yk/p3wN52DOEsL4oBFcLdb76hlpKPtzJIgo67j/XLw==`.
+- **@pdf-lib/fontkit 1.1.1** (Devon Govett, Andrew Dillon, MIT according to its package.json, which has no licence file;
+  https://github.com/Hopding/fontkit): `dist/fontkit.umd.min.js` (the UMD file: the ES file imports `pako` by name,
+  which a browser cannot resolve), integrity
+  `sha512-KjMd7grNapIWS/Dm0gvfHEilSyAmeLvrEGVcqLGi0VYebuqqzTbgF29efCx7tvx+IEbG3zQciRSWl3GkUSvjZg==`.
+- **mammoth 1.13.0** (Michael Williamson, BSD 2-Clause, `LICENSE`; https://github.com/mwilliamson/mammoth.js):
+  `mammoth.browser.min.js`, integrity
+  `sha512-2cawcYFcP7ISfXbBcL9lmVgTNWo88v/52ND1gnywHtVT/pX0//puPnf0iMPV9ZgmuvNOE+zkIhDgZ9M2c2dDDg==`.
+- **docx 9.15.4** (Dolan Miu, MIT, `LICENSE`; https://github.com/dolanmiu/docx): `dist/index.mjs`, integrity
+  `sha512-5UUTdR+eE7KVeNroYYt6K0Ixi9yez18BBKnypz3XyQSR8FsVYTiZ4vqKZr83JHjYPAgO+Tw7T/+13KyITpkgFw==`. (9.15.4 and not the
+  newest 9.16.2: that one was a day old; versions are taken only when at least two weeks old.)
+- **fflate 0.8.3** (Arjun Barrett, MIT, `LICENSE`; https://github.com/101arrowz/fflate): `esm/browser.js`, integrity
+  `sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==`.
+- SHA-256 of the served files:
+
+```
+522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42  pdfjs-6.5.438/pdf.min.mjs
+b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31  pdfjs-6.5.438/pdf.worker.min.mjs
+d9e27311e33f457adcc9508285f97bd4311e824084852de360795c194307cd2d  pdfjs-6.5.438: the 198 files of cmaps, standard_fonts, wasm, iccs (see below)
+72c052d97b4d5d9fa6cdbdcb7ad709f03d4ddb1122390cb3afeba4d88651d969  pdf-lib-1.17.1/pdf-lib.esm.min.js
+d8df561b9fba98e24f2e5130e40948809281bbbc55a20c412359f1a0a5eb35a6  pdf-lib-fontkit-1.1.1/fontkit.umd.min.js
+92914a3708cfdf1e62cb553d1856a7fedab21da83d8ee82845de2f897b368cab  mammoth-1.13.0/mammoth.browser.min.js
+fae2d38900f111e4572b216bdaadc7902575bdffe726d9c3801b95aa83fe776b  docx-9.15.4/index.mjs
+b7ca4450b19559a1d50eb381adcee94b82449674be4cd17789d9beba7e6122a1  fflate-0.8.3/browser.js
+```
+
+Check the pdf.js data folders as one hash: `cd static/engines/pdfjs-6.5.438 && find cmaps standard_fonts wasm iccs -type f | sort | xargs sha256sum | sha256sum`
+
+To update one: `npm pack <name>@<version>` in a scratch folder, check `npm view <name>@<version> dist.integrity` against
+the tarball, copy the same files into a new folder `<name>-<version>`, change `params.doctools` in config.yml and this
+file, run the DocTools tests (assets/js/doctools/README.md: Node tests and the browser check), then delete the old
+folder.
+
 ## maplibre-gl-6.16.0, quantized-mesh-decoder-1.2.8
 
 The map engine of the Switzerland page (/switzerland/, assets/js/switzerland/), loaded only after the visitor

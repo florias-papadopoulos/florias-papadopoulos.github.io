@@ -9,10 +9,17 @@ on 10 November 2026).
 particular the texts, papers, theses, slides, notebooks, photos and pictures, and the games and other code written for
 this site. Please ask before reusing any of it.
 
-**DocTools** (the lab's file tools, `/doctools/`): the code in `assets/js/doctools/` uses MuPDF and is therefore
-licensed under the GNU Affero General Public License, version 3 or later, not "all rights reserved". MuPDF itself
-(`static/engines/mupdf-*/`, © Artifex Software, Inc.) is under the same licence; see `static/engines/README.md` for its
-source.
+**DocTools** (the lab's file tools, `/doctools/`): the code of Compress PDF uses MuPDF and is therefore licensed
+under the GNU Affero General Public License, version 3 or later, not "all rights reserved": `assets/js/doctools/compress.js`,
+`assets/js/doctools/worker.js` and `assets/js/doctools/tools/compress-pdf.js` (built as files of their own, loaded only
+by Compress PDF). MuPDF itself (`static/engines/mupdf-*/`, © Artifex Software, Inc.) is under the same licence; see
+`static/engines/README.md` for its source. The rest of `assets/js/doctools/` (the other tools and the page around them)
+does not use MuPDF and is © Florias Papadopoulos, all rights reserved, like the other code of this site.
+
+DocTools' other engines are served unchanged from `static/engines/` under their own licences (details and sources in
+`static/engines/README.md`): pdf.js (© Mozilla and contributors, Apache License 2.0), pdf-lib (© Andrew Dillon, MIT),
+fontkit (© Devon Govett and Andrew Dillon, MIT), mammoth (© Michael Williamson, BSD 2-Clause), docx (© Dolan Miu, MIT),
+fflate (© Arjun Barrett, MIT), and the Liberation Sans fonts shipped with pdf.js (SIL Open Font License 1.1).
 
 **Third-party material** keeps its own licence: for example KaTeX in `static/katex/` (MIT) and the datasets used in some
 course projects (see the project pages for their sources).

@@ -2,9 +2,9 @@
 // DocTools worker: runs MuPDF away from the page, so the page stays responsive.
 //
 // Copyright (C) 2026 Florias Papadopoulos. Uses MuPDF, therefore licensed under the GNU Affero General Public
-// License 3 or later (see LICENSE.md). Joined after compress.js into one module by layouts/doctools/single.html.
+// License 3 or later (see LICENSE.md). Joined after compress.js into one module by layouts/partials/doctools/app.html.
 //
-// page.js starts this worker from a blob: URL whose only line imports this file. A blob worker keeps the page's
+// tools/compress-pdf.js starts this worker from a blob: URL that imports work/netreport.js and then this file. A blob worker keeps the page's
 // Content-Security-Policy; a worker started from its own URL would get the policy of its HTTP headers, and GitHub
 // Pages sends none, so it could reach any server (tested 2026-11-22, see assets/js/doctools/README.md).
 //
