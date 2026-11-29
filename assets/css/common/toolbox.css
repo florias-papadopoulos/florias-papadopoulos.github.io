@@ -44,6 +44,8 @@
 .tb-task[aria-pressed="true"] { border-color: var(--tl-navy); background: #eef2fb; box-shadow: inset 0 0 0 1px var(--tl-navy); }
 .tb-taskbar { margin: 14px 0 0; color: var(--tl-text); font-size: 14.5px; scroll-margin-top: 16px; }
 @media (max-width: 700px) { .tb-tasks { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tb-guess-link { min-width: 0; flex: 1 1 140px; } }
+/* while the search box has text (index.js), the matching tools come right under it */
+.tb-searching .tb-tasks-h, .tb-searching .tb-tasks, .tb-searching .tb-jump { display: none; }
 .tb-jump { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; font-size: 14.5px; }
 .tb-jump a { color: var(--tl-navy); text-decoration: none; }
 .tb-jump a:hover { text-decoration: underline; }

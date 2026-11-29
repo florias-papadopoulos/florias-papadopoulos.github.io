@@ -438,6 +438,7 @@
     var none = document.getElementById('tb-nores'), out = document.getElementById('tb-guess');
     var tiles = Array.prototype.slice.call(document.querySelectorAll('.tb-task'));
     var bar = document.getElementById('tb-taskbar'), barText = document.getElementById('tb-tasktext');
+    var page = document.querySelector('.tb-index');
     var titles = {}, task = '';
     /* "closest matches" note, when no tool has every word */
     var partial = document.createElement('p');
@@ -510,14 +511,31 @@
             if (on) shown++;
         });
         cats.forEach(function (c) { c.hidden = !c.querySelector('.tb-tool:not([hidden])'); });
+        /* while something is typed, the tiles and the category links step aside (toolbox.css .tb-searching), so the
+           matching tools come right under the box instead of a screen or two further down */
+        if (page) page.classList.toggle('tb-searching', !!raw.trim());
         none.hidden = shown > 0 || !!g;
         partial.hidden = !(ws.length > 1 && best > 0 && best < ws.length);
     }
-    /* Enter: the first suggested link, else the first tool shown */
+    /* the shown tool that fits the typed words best: its id or title is exactly them (rsa: RSA encryption and
+       decryption, not Modular exponentiation that mentions RSA), else every word is in its title, else the first shown */
+    function bestShown() {
+        var ws = flat(box.value).split(/[^a-z0-9]+/).filter(Boolean), joined = ws.join('-');
+        var best = null, top = -1;
+        tools.forEach(function (t) {
+            if (t.hidden) return;
+            var id = t.getAttribute('data-id'), title = flat(titles[id].title), tw = title.match(/[a-z0-9]+/g) || [];
+            var sc = id === joined || title === ws.join(' ') ? 3 :
+                ws.length && ws.every(function (w) { return tw.indexOf(w) >= 0; }) ? (tw[0] === ws[0] ? 2 : 1) : 0;
+            if (sc > top) { top = sc; best = t; }
+        });
+        return best && best.querySelector('a');
+    }
+    /* Enter: the first suggested link, else the shown tool that fits best */
     box.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter') return;
         var a = out.hidden ? null : out.querySelector('a.tb-guess-link');
-        var first = a || (function () { var t = tools.filter(function (x) { return !x.hidden; })[0]; return t && t.querySelector('a'); })();
+        var first = a || bestShown();
         if (first) { e.preventDefault(); location.href = first.getAttribute('href'); }
     });
     function setTask(id) {
