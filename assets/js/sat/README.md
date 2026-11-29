@@ -15,7 +15,7 @@ for close approaches. Page: `content/phd/satellites/index.md` (text and sources)
 | `vendor/satellite.js/` | satellite.js 7.1.0 (MIT), the needed files of its `dist/` unchanged; see its `README.md` |
 | `00-core.js` | `SAT`: CelesTrak CSV, SGP4 records and states (TEME, km), sidereal time, Sun direction, orbit facts, Hermite interpolation |
 | `10-globe.js` | `GLOBE`: plain WebGL 1, the Earth (Blue Marble, lit by the Sun), one points buffer, thick orbit lines, rings, camera, picking |
-| `20-page.js` | `SATPAGE`: loading, the clock (pause, 1x to 3600x, now), sampled propagation with interpolation, the picked object's panel |
+| `20-page.js` | `SATPAGE`: loading (the small groups first, then the `data-later` ones; each CSV read in slices of about 8 ms that join the globe at once), the clock (pause, 1x to 3600x, now), sampled propagation with interpolation, the picked object's panel |
 | `30-approach.js` | `SATCA`: the close approaches panel, talks to the worker, shows a pair at its closest moment |
 | `50-worker.js` | The screening (grid of cells every 15 s between SGP4 samples 5 min apart, then refined with SGP4) |
 

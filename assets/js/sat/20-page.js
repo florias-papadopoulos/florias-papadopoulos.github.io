@@ -1,7 +1,9 @@
 /* The satellites page, part 20: loading the orbits, moving every object in time, the controls and the panel of the
    picked object. SGP4 is too slow to run for every object on every frame of a phone, so objects are propagated at
    sample times S seconds apart (the next sample is computed a little on every frame, ahead of time) and each frame
-   interpolates between two samples (Hermite, 00-core.js). The layout is layouts/phd/satellites.html. */
+   interpolates between two samples (Hermite, 00-core.js). The small groups are drawn first; the big ones (data-later:
+   Starlink and the debris) are downloaded after them and the Earth picture, and every group is read in slices of a
+   few milliseconds, so the globe turns while the rest comes in. The layout is layouts/phd/satellites.html. */
 var SATPAGE = (function () {
     'use strict';
     var app = document.getElementById('sat-app');
@@ -15,10 +17,10 @@ var SATPAGE = (function () {
     var groups = Array.prototype.map.call(app.querySelectorAll('input[data-group]'), function (el) {
         var c = el.getAttribute('data-color');
         return { id: el.getAttribute('data-group'), el: el, label: el.getAttribute('data-label'),
-            own: el.hasAttribute('data-own'), rgb: [1, 3, 5].map(function (i) { return parseInt(c.substr(i, 2), 16); }), n: 0 };
+            own: el.hasAttribute('data-own'), later: el.hasAttribute('data-later'), rgb: [1, 3, 5].map(function (i) { return parseInt(c.substr(i, 2), 16); }), n: 0 };
     });
     var O = { n: 0, name: [], id: [], intl: [], grp: [], rec: [], s: [] };
-    var globe = null, pos = null, col = null, tmp = null;
+    var globe = null, pos = null, col = null, tmp = null, cap = 0, drawn = false, fresh = false, readN = 0;
     var clock = { t: Date.now(), speed: 1, live: true, wall: performance.now() };
     var sel = null;           /* { list: [i], orbitT: ms } or a close approach { list: [a, b], ca: {...} } */
     var running = true;
@@ -30,36 +32,103 @@ var SATPAGE = (function () {
     }
 
     /* ---------- loading ---------- */
-    function load() {
+    /* the groups' files: the small ones at once, the later ones only when those and the Earth picture are in (so they
+       do not share the line with what the first globe needs); then each group is read in turn, in the page's order */
+    function load(earth, first) {
         var base = app.getAttribute('data-base');
         var meta = fetch(base + 'meta.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-        var files = groups.map(function (g) {
+        var get = function (g) {
             return fetch(base + g.id + '.csv').then(function (r) {
                 if (!r.ok) throw new Error(g.id + ': ' + r.status);
                 return r.text();
             });
-        });
-        return Promise.all([meta].concat(files)).then(function (res) {
-            var seen = new Set();
-            groups.forEach(function (g, gi) {
-                SAT.parseCSV(res[gi + 1]).forEach(function (r) {
-                    if (seen.has(r.NORAD_CAT_ID)) return;
-                    seen.add(r.NORAD_CAT_ID);
-                    var s = SAT.satrec(r);
-                    if (!s) return;
-                    O.name.push(r.OBJECT_NAME); O.id.push(r.NORAD_CAT_ID); O.intl.push(r.OBJECT_ID);
-                    O.grp.push(gi); O.rec.push(r); O.s.push(s);
-                    g.n++;
-                });
+        };
+        var texts = groups.map(function (g) { return g.later ? null : get(g); });
+        var wave = Promise.all(texts.filter(Boolean).concat([earth]));
+        texts = texts.map(function (t, gi) { return t || wave.then(function () { return get(groups[gi]); }); });
+        texts.forEach(function (t) { t.catch(function () {}); });      /* a failure is reported once, by next() */
+        var seen = new Set();
+        grow(1);
+        function next(gi) {
+            if (!drawn && (gi === groups.length || groups[gi].later)) first();
+            if (gi === groups.length) return meta.then(showMeta);
+            return texts[gi].then(function (text) { return read(gi, text, seen); }).then(function () {
+                readN = gi + 1;
+                meta.then(showMeta);
+                return next(gi + 1);
             });
-            O.n = O.name.length;
-            showMeta(res[0]);
+        }
+        return next(0);
+    }
+    /* one group's CSV, a slice at a time; each slice's objects join the globe at once (an object in two groups keeps
+       the first) */
+    var queue = [], chan = new MessageChannel();
+    chan.port1.onmessage = function () { var f = queue.shift(); if (f) f(); };
+    function soon(f) { queue.push(f); chan.port2.postMessage(0); }      /* after the browser has had its turn */
+    function add(gi, r, seen) {
+        if (!r || seen.has(r.NORAD_CAT_ID)) return;
+        seen.add(r.NORAD_CAT_ID);
+        var s = SAT.satrec(r);
+        if (!s) return;
+        O.name.push(r.OBJECT_NAME); O.id.push(r.NORAD_CAT_ID); O.intl.push(r.OBJECT_ID);
+        O.grp.push(gi); O.rec.push(r); O.s.push(s);
+        groups[gi].n++;
+    }
+    function read(gi, text, seen) {
+        var lines = text.replace(/\r/g, '').split('\n'), head = null, k = 0;
+        grow(O.n + lines.length);
+        return new Promise(function (done) {
+            (function slice() {
+                var end = performance.now() + 8, n0 = O.n;
+                while (k < lines.length) {
+                    var line = lines[k++];
+                    if (line) {
+                        if (!head) head = SAT.splitLine(line);
+                        else add(gi, SAT.csvRow(head, line), seen);
+                    }
+                    if ((k & 15) === 0 && performance.now() > end) break;
+                }
+                join(n0, O.name.length);
+                if (k < lines.length) soon(slice); else done();
+            }());
         });
     }
+    /* room for n objects in every buffer (copied over, so nothing already there is lost) */
+    function grow(n) {
+        if (n <= cap) return;
+        cap = n;
+        var more = function (a, size) { var b = new a.constructor(size); b.set(a); return b; };
+        pos = pos ? more(pos, 3 * cap) : new Float32Array(3 * cap);
+        col = col ? more(col, 4 * cap) : new Uint8Array(4 * cap);
+        tmp = new Float64Array(3 * cap);
+        [smp.A, smp.B, smp.C].forEach(function (s) {
+            if (!s) return;
+            s.p = more(s.p, 3 * cap); s.v = more(s.v, 3 * cap); s.ok = more(s.ok, cap);
+        });
+        smp.spare = [];
+        if (drawn) globe.setPoints(pos, col, O.n);
+    }
+    /* objects n0..n1 join: their colour, and their states in the two samples the frames interpolate between (the
+       next sample reaches them by itself) */
+    function join(n0, n1) {
+        if (n1 === n0) return;
+        O.n = n1;
+        for (var i = n0; i < n1; i++) {
+            if (smp.A) {
+                smp.A.ok[i] = SAT.state(O.s[i], smp.A.t, smp.A.p, smp.A.v, 3 * i) ? 1 : 0;
+                smp.B.ok[i] = SAT.state(O.s[i], smp.B.t, smp.B.p, smp.B.v, 3 * i) ? 1 : 0;
+            }
+            var g = groups[O.grp[i]];
+            col[4 * i] = g.rgb[0]; col[4 * i + 1] = g.rgb[1]; col[4 * i + 2] = g.rgb[2];
+            col[4 * i + 3] = g.el.checked ? (g.own ? 170 : 235) : 0;
+        }
+        if (smp.A) { smp.A.k = smp.B.k = n1; }
+        if (drawn) { fresh = true; globe.setPoints(pos, col, O.n); }
+    }
     function showMeta(meta) {
-        groups.forEach(function (g) {
+        groups.forEach(function (g, gi) {
             var c = g.el.parentNode.querySelector('.sat-count');
-            if (c) c.textContent = nf(g.n);
+            if (c && gi < readN) c.textContent = nf(g.n);
         });
         var when = 0;          /* the oldest group (a group whose download failed keeps an older snapshot) */
         if (meta && meta.groups) Object.keys(meta.groups).forEach(function (k) {
@@ -67,14 +136,14 @@ var SATPAGE = (function () {
             if (f && (!when || f < when)) when = f;
         });
         var el = $('sat-fetched');
-        if (el) el.textContent = nf(O.n) + ' objects, orbital elements fetched from CelesTrak ' +
+        if (el && readN === groups.length) el.textContent = nf(O.n) + ' objects, orbital elements fetched from CelesTrak ' +
             (when ? fmtDate(when) + ' UTC' : 'recently') + '.';
     }
 
     /* ---------- time and propagation ---------- */
     var smp = { A: null, B: null, C: null, spare: [] };
     function sample(t) {
-        var s = smp.spare.pop() || { p: new Float64Array(3 * O.n), v: new Float64Array(3 * O.n), ok: new Uint8Array(O.n) };
+        var s = smp.spare.pop() || { p: new Float64Array(3 * cap), v: new Float64Array(3 * cap), ok: new Uint8Array(cap) };
         s.t = t; s.k = 0;
         return s;
     }
@@ -142,7 +211,7 @@ var SATPAGE = (function () {
             col[4 * i] = g.rgb[0]; col[4 * i + 1] = g.rgb[1]; col[4 * i + 2] = g.rgb[2];
             col[4 * i + 3] = g.el.checked ? (g.own ? 170 : 235) : 0;
         }
-        if (globe) globe.updateColors(col);
+        if (globe && drawn) globe.updateColors(col);
     }
     function shown(i) { return groups[O.grp[i]].el.checked; }
     var spaceBg = [0.05, 0.08, 0.14];
@@ -254,13 +323,14 @@ var SATPAGE = (function () {
     }
 
     /* ---------- the loop ---------- */
-    var lastInfo = 0, lastClock = 0, visible = true;
+    var lastInfo = 0, lastClock = 0, visible = true, sharper = null;
     function frame() {
         if (!running) return;
         requestAnimationFrame(frame);
         if (!visible) return;
         var t = now();
-        if (clock.speed !== 0 || !smp.A) {
+        if (clock.speed !== 0 || !smp.A || fresh) {
+            fresh = false;
             positions(t);
             globe.updatePositions(pos);
             globe.setTime(SAT.gmst(t), SAT.sunDir(t));
@@ -274,6 +344,12 @@ var SATPAGE = (function () {
             $('sat-offset').textContent = clock.live && Math.abs(off) < 2000 ? 'live' : fmtOffset(off);
         }
         if (sel && clock.speed !== 0 && w - lastInfo > 500) { lastInfo = w; info(); }
+        if (sharper && globe.cam.dist < 6.5) {
+            var big = new Image();
+            big.onload = function () { globe.setEarthImage(big); };
+            big.src = sharper;
+            sharper = null;
+        }
         if (globe.dirty) globe.render(spaceBg);
     }
 
@@ -282,20 +358,29 @@ var SATPAGE = (function () {
         try { globe = GLOBE.create(canvas); } catch (e) { globe = null; }
         if (!globe) { status('This browser cannot draw the globe (WebGL is off or not supported).'); return; }
         readBg();
-        var img = new Image();
-        img.onload = function () { globe.setEarthImage(img); };
-        img.src = app.getAttribute('data-earth');
+        /* the Earth: WebP (the JPEG when the browser cannot show WebP); narrow screens get a picture half as wide,
+           as sharp at the first view, and the full one once the globe is zoomed in (frame()) */
+        var small = window.innerWidth < 600;
+        var earth = new Promise(function (done) {
+            var img = new Image(), jpg = app.getAttribute('data-earth');
+            /* the later downloads start first: putting the picture on the globe takes the main thread a moment */
+            img.onload = function () { done(); setTimeout(function () { globe.setEarthImage(img); }, 0); };
+            img.onerror = function () { sharper = null; if (img.src.indexOf(jpg) < 0) img.src = jpg; else done(); };
+            img.src = app.getAttribute(small ? 'data-earth-small' : 'data-earth-webp') || jpg;
+        });
+        if (small) sharper = app.getAttribute('data-earth-webp');
         globe.cam.lon = SAT.gmst(Date.now()) + 15 * Math.PI / 180;       /* Europe and Africa in view */
         globe.cam.dist = window.innerWidth < 600 ? 7.5 : 7;
         status('Loading orbits');
-        load().then(function () {
-            pos = new Float32Array(3 * O.n); col = new Uint8Array(4 * O.n); tmp = new Float64Array(3 * O.n);
+        load(earth, function () {
+            drawn = true;
             positions(clock.t);
             globe.setPoints(pos, col, O.n);
             colours();
             status('');
             info();
             requestAnimationFrame(frame);
+        }).then(function () {
             if (self.SATCA) SATCA.ready();
         }).catch(function () { status('The orbit data could not be loaded.'); });
 

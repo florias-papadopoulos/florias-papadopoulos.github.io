@@ -14,14 +14,19 @@ var SAT = (function () {
         for (var i = 0; i < lines.length; i++) {
             var line = lines[i];
             if (!line) continue;
-            var f = splitLine(line);
-            if (!head) { head = f; continue; }
-            if (f.length !== head.length) continue;
-            var o = {};
-            for (var j = 0; j < head.length; j++) o[head[j]] = f[j];
-            out.push(o);
+            if (!head) { head = splitLine(line); continue; }
+            var o = csvRow(head, line);
+            if (o) out.push(o);
         }
         return out;
+    }
+    /* one line of the CSV as an object with the header's fields, or null when it has a different number of fields */
+    function csvRow(head, line) {
+        var f = splitLine(line);
+        if (f.length !== head.length) return null;
+        var o = {};
+        for (var j = 0; j < head.length; j++) o[head[j]] = f[j];
+        return o;
     }
     function splitLine(line) {
         if (line.indexOf('"') < 0) return line.split(',');
@@ -99,6 +104,6 @@ var SAT = (function () {
         }
     }
 
-    return { RE: RE, parseCSV: parseCSV, satrec: satrec, state: state, gmst: gmst, sunDir: sunDir, geodetic: geodetic,
+    return { RE: RE, parseCSV: parseCSV, splitLine: splitLine, csvRow: csvRow, satrec: satrec, state: state, gmst: gmst, sunDir: sunDir, geodetic: geodetic,
         orbit: orbit, orbitClass: orbitClass, hermite: hermite };
 }());
