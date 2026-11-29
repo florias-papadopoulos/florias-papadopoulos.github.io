@@ -331,6 +331,7 @@
             }
             drawParts('drop');
         },
+        thumbPrep: true,  /* the picture shows the scenery of prep() */
         thumbDeco: function (g) {  /* the back street cars as dots of light */
             this.cars.forEach(function (c) { circle(g, (c.r.x0 + c.r.x1) / 2, (c.r.y0 + c.r.y1) / 2, 26, c.col); });
         }
