@@ -13,7 +13,7 @@ from selenium.webdriver.firefox.service import Service
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(HERE, "..")
-PHOTO = os.path.join(SITE, "assets", "my_profile_square.jpg")
+PHOTO = os.path.join(SITE, "assets", "florias-papadopoulos.jpg")
 OUT = os.path.join(SITE, "static", "img", "share-card.jpg")
 
 photo = base64.b64encode(open(PHOTO, "rb").read()).decode()

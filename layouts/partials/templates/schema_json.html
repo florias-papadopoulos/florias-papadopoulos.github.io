@@ -5,7 +5,7 @@
 {{- if .IsHome }}
 {{- $same := slice }}
 {{- range site.Params.socialIcons }}{{ if hasPrefix .url "http" }}{{ $same = $same | append .url }}{{ end }}{{ end }}
-{{- $person := dict "@context" "https://schema.org" "@type" "Person" "name" site.Title "url" site.Home.Permalink
+{{- $person := dict "@context" "https://schema.org" "@type" "Person" "name" site.Title "givenName" "Florias" "familyName" "Papadopoulos" "url" site.Home.Permalink
     "description" site.Params.description "jobTitle" "Doctoral researcher" "sameAs" $same
     "knowsAbout" ($p.interests | append "Cryptography") }}
 {{- with $p.nativeName }}{{ $person = merge $person (dict "alternateName" .) }}{{ end }}

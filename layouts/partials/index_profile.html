@@ -29,7 +29,7 @@
             {{- $w := 112 }}
             {{- $img2 := .Fill (printf "%dx%d Center q80" (mul $w 2) (mul $w 2)) }}
             {{- $img3 := .Fill (printf "%dx%d Center q78" (mul $w 3) (mul $w 3)) }}
-            <img class="hb-photo" draggable="false" src="{{ $img2.RelPermalink }}" srcset="{{ $img2.RelPermalink }} 2x, {{ $img3.RelPermalink }} 3x" fetchpriority="high" alt="{{ $pm.imageTitle | default "profile image" }}" width="{{ $w }}" height="{{ $w }}">
+            <img class="hb-photo" draggable="false" src="{{ $img2.RelPermalink }}" srcset="{{ $img2.RelPermalink }} 2x, {{ $img3.RelPermalink }} 3x" fetchpriority="high" alt="{{ $pm.imageTitle | default "Florias Papadopoulos" }}, photo" width="{{ $w }}" height="{{ $w }}">
             {{- end }}
             <div class="hb-text">
                 <p class="hb-kicker">{{ with .kicker }}<span>{{ . }}</span>{{ end }}{{ with .badge }}{{ with $pm.badgeUrl }}<a class="hb-badge" href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ $pm.badge }}</a>{{ else }}<span class="hb-badge">{{ . }}</span>{{ end }}{{ end }}</p>
@@ -109,9 +109,10 @@
             <ul class="hw-strip" id="hw-strip">
                 {{- range $g := $groups }}
                 {{- range $g.items }}
+                {{- $alt := printf "Preview of %s, by Florias Papadopoulos" .p.Title }}
                 <li class="hw-tile" data-g="{{ $g.key }}">
                     <a href="{{ .href }}">
-                        {{- with .p.Params.preview }}{{ partial "thumb.html" (dict "src" . "w" 128 "h" 76 "widths" (slice 160 256 320) "sizes" "(min-width: 1100px) 160px, (max-width: 720px) 118px, 128px" "nodrag" true) }}{{ else }}<span class="hw-noimg" aria-hidden="true"></span>{{ end }}
+                        {{- with .p.Params.preview }}{{ partial "thumb.html" (dict "src" . "alt" $alt "w" 128 "h" 76 "widths" (slice 160 256 320) "sizes" "(min-width: 1100px) 160px, (max-width: 720px) 118px, 128px" "nodrag" true) }}{{ else }}<span class="hw-noimg" aria-hidden="true"></span>{{ end }}
                         <span class="hw-title">{{ .p.Title }}</span>
                         <span class="hw-sub">{{ .sub }}</span>
                     </a>

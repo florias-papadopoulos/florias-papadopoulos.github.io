@@ -48,6 +48,7 @@
             </div>
             <div class="tl-entries">
                 {{- range $in }}
+                {{- $alt := printf "Preview of %s, by Florias Papadopoulos" .Title }}
                 {{- $id := .Params.anchor | default (urlize .File.ContentBaseName) }}
                 {{- $parts := split .Params.context " · " }}
                 {{- $isPaper := hasPrefix .Params.context "Paper" }}
@@ -57,7 +58,7 @@
                     <h3 class="tl-head">
                         <button class="tl-toggle" type="button" id="{{ $id }}-btn" aria-expanded="false" aria-controls="{{ $id }}-more">
                             {{- with .Params.preview }}
-                            {{ partial "thumb.html" (dict "src" . "class" "tl-thumb" "w" 320 "h" 200 "widths" (slice 128 256) "sizes" "(max-width: 720px) 76px, (max-width: 900px) 104px, 128px") }}
+                            {{ partial "thumb.html" (dict "src" . "alt" $alt "class" "tl-thumb" "w" 320 "h" 200 "widths" (slice 128 256) "sizes" "(max-width: 720px) 76px, (max-width: 900px) 104px, 128px") }}
                             {{- end }}
                             <span class="tl-text">
                                 <span class="tl-kicker">{{ $kicker }}</span>
