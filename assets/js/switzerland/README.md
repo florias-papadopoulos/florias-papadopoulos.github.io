@@ -6,7 +6,7 @@ can call another's. Check after a change: `cat assets/js/switzerland/[0-9]*.js >
 
 | Part | What it does |
 |---|---|
-| 00-core | constants, shared state, helpers (cards' small builders, LV95 formulas), the first map's style, start(), the four base maps (Map: swisstopo's light base map from static/switzerland/lightbase.json; Topo: the national map), the modes (one at a time), the left sheets, the map controls |
+| 00-core | constants, shared state, helpers (cards' small builders, LV95 formulas), the first map's style, start(), the four base maps (Map: swisstopo's light base map from static/switzerland/lightbase.json; Topo: the national map), the modes (one at a time), the left sheets, the map controls; the precise canton and border lines (static/switzerland/fine-lines.json, TopoJSON from tools/swiss-map/make_map.py, turned into GeoJSON by topoFeatures()) |
 | 10-compare | Then and now (a second map with an old national map, clipped at the divider) |
 | 20-terrain | 3D (swisstopo terrain, made by terrain-worker.js); the Sun feature was removed (kept in __NotOnline/switzerland-sun) |
 | 30-layers | the Layers panel: Places to go, summits, trails, slopes, ski and snowshoe routes, glaciers (with Go to), avalanche bulletin (SLF); the credits under the title |

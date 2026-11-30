@@ -3,7 +3,9 @@
        rough screening for close approaches; then the page's short text and sources (the markdown).
        The orbit data is static/data/sat/ (downloaded daily by .github/workflows/hugo.yml with tools/sat-data/fetch.sh,
        a committed snapshot otherwise), so visitors only ever talk to this site. The Earth is NASA's Blue Marble
-       (public domain), static/img/phd/earth-blue-marble.jpg. Scripts: assets/js/sat/ (README.md there), satellite.js
+       (public domain), static/img/phd/earth-blue-marble.jpg (2048 x 1024), and as WebP made from it with Pillow
+       (quality 80, method 6): earth-blue-marble.webp, and earth-blue-marble-1024.webp (1024 x 512, Lanczos) for
+       screens under 600 px (they load the full one once the globe is zoomed in). Scripts: assets/js/sat/ (README.md there), satellite.js
        vendored and bundled by Hugo; styles: assets/css/phd/satellites.css. */ -}}
 {{- define "main" }}
 {{- $sgp := resources.Get "js/sat/sgp4-entry.js" | js.Build (dict "format" "iife" "target" "es2017" "minify" true "targetPath" "js/sat-sgp4.js") }}
@@ -11,16 +13,17 @@
 {{- range slice "00-core" "10-globe" "20-page" "30-approach" }}{{ $parts = $parts | append (resources.Get (printf "js/sat/%s.js" .)) }}{{ end }}
 {{- $js := $parts | resources.Concat "js/satellites.js" | minify | fingerprint }}
 {{- $worker := slice $sgp (resources.Get "js/sat/00-core.js") (resources.Get "js/sat/50-worker.js") | resources.Concat "js/satellites-worker.js" | minify | fingerprint }}
-{{- /* the groups: [file at CelesTrak, label, colour on the globe, "own" (pairs inside the group are not screened)] */}}
+{{- /* the groups: [file at CelesTrak, label, colour on the globe, "own" (pairs inside the group are not screened),
+       "later" (downloaded after the others and the Earth picture, so the first globe comes sooner; keep these last)] */}}
 {{- $groups := slice
-    (slice "stations" "Space stations" "#ffd166" false)
-    (slice "gnss" "Navigation (GPS, Galileo, ...)" "#5ad1f0" false)
-    (slice "weather" "Weather" "#8fd694" false)
-    (slice "geo" "Geostationary" "#f4a261" false)
-    (slice "starlink" "Starlink" "#9aa7c0" true)
-    (slice "fengyun-1c-debris" "Debris of Fengyun-1C (2007 missile test)" "#ff5d73" false)
-    (slice "cosmos-2251-debris" "Debris of Cosmos 2251 (2009 collision)" "#ff9a8a" false)
-    (slice "iridium-33-debris" "Debris of Iridium 33 (2009 collision)" "#e879c6" false) }}
+    (slice "stations" "Space stations" "#ffd166" false false)
+    (slice "gnss" "Navigation (GPS, Galileo, ...)" "#5ad1f0" false false)
+    (slice "weather" "Weather" "#8fd694" false false)
+    (slice "geo" "Geostationary" "#f4a261" false false)
+    (slice "starlink" "Starlink" "#9aa7c0" true true)
+    (slice "fengyun-1c-debris" "Debris of Fengyun-1C (2007 missile test)" "#ff5d73" false true)
+    (slice "cosmos-2251-debris" "Debris of Cosmos 2251 (2009 collision)" "#ff9a8a" false true)
+    (slice "iridium-33-debris" "Debris of Iridium 33 (2009 collision)" "#e879c6" false true) }}
 <article class="tl-page sat-page">
     <header class="sat-head">
         <h1 class="tl-h1">{{ .Title }}</h1>
@@ -28,7 +31,7 @@
         {{- with .Params.lede }}<p class="sat-lede">{{ . | markdownify }}</p>{{ end }}
     </header>
 
-    <div class="sat-app" id="sat-app" data-base="{{ "data/sat/" | relURL }}" data-earth="{{ "img/phd/earth-blue-marble.jpg" | relURL }}" data-worker="{{ $worker.RelPermalink }}">
+    <div class="sat-app" id="sat-app" data-base="{{ "data/sat/" | relURL }}" data-earth="{{ "img/phd/earth-blue-marble.jpg" | relURL }}" data-earth-webp="{{ "img/phd/earth-blue-marble.webp" | relURL }}" data-earth-small="{{ "img/phd/earth-blue-marble-1024.webp" | relURL }}"data-worker="{{ $worker.RelPermalink }}">
         <div class="sat-stage">
             <canvas id="sat-canvas" class="sat-canvas" role="img" aria-label="A globe with satellites and debris around it; drag to turn it, click a dot for details"></canvas>
             <p class="sat-loading" id="sat-loading">The globe needs JavaScript.</p>
@@ -52,7 +55,7 @@
             <fieldset class="sat-groups">
                 <legend>Shown</legend>
                 {{- range $groups }}
-                <label><input type="checkbox" checked data-group="{{ index . 0 }}" data-label="{{ index . 1 }}" data-color="{{ index . 2 }}"{{ if index . 3 }} data-own{{ end }}><span class="sat-swatch" style="background:{{ index . 2 | safeCSS }}"></span><span class="sat-gname">{{ index . 1 }}</span> <span class="sat-count"></span></label>
+                <label><input type="checkbox" checked data-group="{{ index . 0 }}" data-label="{{ index . 1 }}" data-color="{{ index . 2 }}"{{ if index . 3 }} data-own{{ end }}{{ if index . 4 }} data-later{{ end }}><span class="sat-swatch" style="background:{{ index . 2 | safeCSS }}"></span><span class="sat-gname">{{ index . 1 }}</span> <span class="sat-count"></span></label>
                 {{- end }}
             </fieldset>
             <div class="sat-info" id="sat-info" aria-live="polite"></div>

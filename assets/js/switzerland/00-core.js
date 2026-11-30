@@ -391,7 +391,7 @@ function peakVisibility() {
     mapA.setLayoutProperty('peaks-hit', 'visibility', on && lettered(base) ? 'visible' : 'none');
 }
 /* the canton and country lines: a light version (about 100 m) from the start, the precise one (about 10 m, about
-   400 KB to download) once the lines are seen from close in: on the aerial photo or the relief, or a tapped canton
+   120 KB to download) once the lines are seen from close in: on the aerial photo or the relief, or a tapped canton
    from zoom 12 on Map and Topo (whose own borders are exact) */
 let fineState = 0, tinted = '';   // 0 not yet, 1 loading, 2 done; the tapped canton
 function fineLines() {
@@ -399,9 +399,21 @@ function fineLines() {
     const z = mapA.getZoom();
     if (lettered(base) ? !(tinted && z >= 12) : z < 10) return;
     fineState = 1;
-    Promise.all([app.dataset.cantonsFine, app.dataset.borderFine].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })))
-        .then(([c, b]) => { mapA.getSource('cantons').setData(c); mapA.getSource('border').setData(b); fineState = 2; })
+    fetch(app.dataset.fine).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then((t) => { const { cantons, border } = topoFeatures(t); mapA.getSource('cantons').setData(cantons); mapA.getSource('border').setData(border); fineState = 2; })
         .catch(() => { fineState = 0; });
+}
+/* the precise lines' TopoJSON (static/switzerland/fine-lines.json, tools/swiss-map/make_map.py) as the GeoJSON the
+   light files have: arcs of grid steps (each point a step from the one before; position = steps * scale + translate),
+   a ring or line being its arcs in order (~i: arc i backwards), each arc after the first without its first point */
+function topoFeatures(t) {
+    const [sx, sy] = t.transform.scale, [tx, ty] = t.transform.translate;
+    const arcs = t.arcs.map((a) => { let x = 0, y = 0; return a.map(([dx, dy]) => [(x += dx) * sx + tx, (y += dy) * sy + ty]); });
+    const line = (ids) => ids.flatMap((i, k) => { const a = i < 0 ? arcs[~i].slice().reverse() : arcs[i]; return k ? a.slice(1) : a; });
+    return {
+        cantons: { type: 'FeatureCollection', features: t.objects.cantons.geometries.map((g) => ({ type: 'Feature', properties: g.properties, geometry: { type: 'MultiPolygon', coordinates: g.arcs.map((p) => p.map(line)) } })) },
+        border: { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: t.objects.border.arcs.map(line) } },
+    };
 }
 function hiCanton(code) {
     tinted = code || '';
