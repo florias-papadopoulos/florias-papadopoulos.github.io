@@ -176,6 +176,7 @@
             kids.push(h('p.lv-note', { role: 'status', text: note }));
             kids.push(h('p.lv-sub', { text: plural(a.total || 0, 'ballot', 'ballots') + ' in so far.' }));
         }
+        if (a.cast && on.story && on.story(a, true)) kids.push(h('button.lv-btn.lv-story-btn', { type: 'button', text: 'What happened to my vote?', onclick: function () { on.story(a); } }));
         kids.push(h('details.lv-how', {}, [h('summary', { text: 'How is it secret?' }),
             h('p', { text: 'Your phone locks your vote with the speaker’s public key before it leaves. The server only stores locked ballots and cannot open them.' }),
             h('p', { text: 'Locked ballots can be added up while still locked. The speaker’s laptop unlocks only the sum, so it learns how many votes each answer got, not who voted what.' }),

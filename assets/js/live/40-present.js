@@ -34,7 +34,7 @@
         mode = LV.get('live-mode') || (matchMedia('(pointer: coarse)').matches && small ? 'remote' : 'screen');
         build();
         conn = LV.connect(name, 'p', { hello: function () { return { t: 'hi', key: LV.key() }; }, message: message, status: status });
-        LV.P = { send: send, name: name, setMode: setMode, quick: openQuick };
+        LV.P = { send: send, name: name, setMode: setMode, quick: openQuick, stage: stage, pv: function () { return pv; }, bs: function () { return bs; }, bar: function () { if (pv) drawBar(); } };
     }
     function send(m) { if (!conn || !conn.send(m)) { say('Not connected right now.'); return false; } return true; }
 
@@ -53,7 +53,7 @@
         bar = h('nav.lv-controls', { 'aria-label': 'Controls' });
         help = h('div.lv-help', { hidden: true, onclick: function () { help.hidden = true; } }, [h('div.lv-help-box', {}, [
             h('h2', { text: 'Keys' }),
-            h('dl', {}, [['→  or  Page Down', 'Next activity (or start)'], ['←  or  Page Up', 'Back'], ['R', 'Reveal the results (Shift+R hides them)'], ['A', 'Secret ballot: show all answers or only the winner'],
+            h('dl', {}, [['→  or  Page Down', 'Next activity (or start)'], ['←  or  Page Up', 'Back'], ['R', 'Reveal the results (Shift+R hides them)'], ['A', 'Secret ballot: show all answers or only the winner'], ['V', 'Secret ballot: show how it is counted'],
                 ['Q', 'Show or hide the QR code'], ['L', 'Quiz ranking'], ['Esc', 'Close the activity: phones show “next question coming”'],
                 ['H', 'Shared cipher: give a hint'], ['P', 'Quick poll'], ['F', 'Full screen'], ['?', 'This list']].reduce(function (a, r) { return a.concat([h('dt', { text: r[0] }), h('dd', { text: r[1] })]); }, [])),
             h('p.lv-sub', { text: 'On your phone, open this same page for the remote, with the questions to approve.' })])]);
@@ -101,6 +101,7 @@
         cornerN.textContent = LV.plural(pv.n || 0, 'person', 'people');
         overlay.hidden = !pv.qr;
         drawBar();
+        if (LV.show) LV.show.update();
     }
     function timeUp() {
         /* the projector reveals a quiz by itself when its time is up */
@@ -125,6 +126,7 @@
             }
             if (ballot && !a.n) bar.appendChild(btn(a.shown ? 'Open the ballot again' : 'Close and count', 'R', function () { send({ t: a.shown ? 'hide' : 'reveal' }); }));
             if (ballot && a.n) bar.appendChild(btn(allTeams[a.id] ? 'Only the winner' : 'Show all answers', 'A', toggleAll));
+            if (ballot && a.pk && LV.show) bar.appendChild(btn(LV.show.isOpen() ? 'Hide the count' : 'Show the count', 'V', function () { LV.show.toggle(); drawBar(); }));
             if (a && a.type === 'poll') bar.appendChild(btn(a.live ? 'Live bars: on' : 'Live bars: off', '', function () { send({ t: 'live', on: !a.live }); }));
             if (a) bar.appendChild(btn('Close', 'Esc', function () { send({ t: 'close' }); }));
             bar.appendChild(btn(pv.board ? 'Hide ranking' : 'Ranking', 'L', function () { send({ t: 'board' }); }));
@@ -245,6 +247,7 @@
         var b = bs.queue.shift(), cts = null;
         try { cts = bs.ver.check(b); } catch (e) { cts = null; }
         if (cts) { LV.ballot.addTo(bs.sm, cts); bs.ok++; } else bs.bad++;
+        if (LV.show) LV.show.ballot({ id: bs.id, b: b, good: !!cts, sm: bs.sm, ok: bs.ok, bad: bs.bad });
         updateBallotLine();
         if (bs.queue.length) setTimeout(work, 0); else maybeCount();
     }
@@ -309,6 +312,8 @@
         else if ((k === 'h' || k === 'H') && pv.act && pv.act.type === 'cipher') send({ t: 'hint' });
         else if (k === 'q' || k === 'Q') send({ t: 'qr' });
         else if (k === 'a' || k === 'A') toggleAll();
+        else if ((k === 'v' || k === 'V') && LV.show) { LV.show.toggle(); drawBar(); }
+        else if (k === 'Escape' && LV.show && LV.show.isOpen()) { LV.show.toggle(); drawBar(); }
         else if (k === 'l' || k === 'L') send({ t: 'board' });
         else if (k === 'Escape') { if (!help.hidden) help.hidden = true; else if (pv.qr) send({ t: 'qr', on: false }); else if (pv.board) send({ t: 'board', on: false }); else if (live) send({ t: 'close' }); }
         else if (k === 'p' || k === 'P') openQuick();

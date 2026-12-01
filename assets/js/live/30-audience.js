@@ -68,7 +68,7 @@
         mineBallot(view.act);
         if (view.act && view.act.end) view.act.left = Math.max(0, view.act.end - Date.now());
         if (!view.act || view.act.type !== 'cipher' || (view.act.lock || {})[sel]) sel = '';
-        LV.clear(main).appendChild(LV.phoneMain(view, { vote: vote, timeUp: timeUp, sel: sel, pick: pick, guess: guess }));
+        LV.clear(main).appendChild(LV.phoneMain(view, { vote: vote, timeUp: timeUp, sel: sel, pick: pick, guess: guess, story: story }));
         document.title = view.title ? view.title + ' · live' : 'Live';
         var a = view.act;
         ask.hidden = !(view.ask || (a && a.type === 'questions'));
@@ -106,6 +106,25 @@
     /* this phone's own answer, kept in sessionStorage (this tab only) so a reload still shows it; the worker never
        gets the answer */
     function balKey(a) { return 'live-bal:' + name + ':' + a.id; }
+    /* the ballot as sent, for "What happened to my vote?" (sessionStorage: this tab only, like the answer) */
+    function sentKey(a) { return 'live-bals:' + name + ':' + a.id; }
+    function sentBallot(a) { try { return JSON.parse(sessionStorage.getItem(sentKey(a)) || 'null'); } catch (e) { return null; } }
+    /* story(a, true): is there a ballot to show; story(a): open the sheet */
+    function story(a, ask) {
+        var b = sentBallot(a);
+        if (ask) return !!(b && a.my !== undefined && LV.voteStory);
+        if (!b || !LV.voteStory) return false;
+        var sheet = h('div.lv-sheet', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'What happened to my vote' });
+        function close() { if (sheet.parentNode) sheet.parentNode.removeChild(sheet); document.body.classList.remove('lv-noscroll'); }
+        sheet.appendChild(h('div.lv-sheet-in', {}, [
+            h('div.lv-sheet-head', {}, [h('h2.lv-h2', { text: 'Your vote, step by step' }), h('button.lv-btn.is-quiet', { type: 'button', text: 'Close', onclick: close })]),
+            LV.voteStory(a, b, a.my)]));
+        sheet.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+        document.body.appendChild(sheet);
+        document.body.classList.add('lv-noscroll');
+        sheet.querySelector('button').focus();
+        return true;
+    }
     function mineBallot(a) {
         if (!a || a.type !== 'ballot' || a.my !== undefined) return;
         var s = '';
@@ -124,7 +143,7 @@
             var now = view.act && view.act.id === a.id ? view.act : null;
             if (now && now !== a) { now.pending = true; now.my = c; a = now; }
             if (!now || now.shown || !conn.send({ t: 'vote', a: a.id, c: b })) { a.pending = false; delete a.my; draw(); flash(now && now.shown ? 'Voting is closed.' : 'Not connected right now. Try again in a moment.'); return; }
-            try { sessionStorage.setItem(balKey(a), String(c)); } catch (e) { /* blocked */ }
+            try { sessionStorage.setItem(balKey(a), String(c)); sessionStorage.setItem(sentKey(a), JSON.stringify(b)); } catch (e) { /* blocked */ }
         }, 30);
     }
 
