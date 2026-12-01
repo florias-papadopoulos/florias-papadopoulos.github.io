@@ -109,7 +109,8 @@
         if (mode === 'screen' && a && a.type === 'quiz' && !a.shown && pv.ph === 'open') setTimeout(function () { if (pv.act && pv.act.id === a.id && !pv.act.shown) send({ t: 'reveal' }); }, 700);
     }
     function btn(label, key, fn, cls) {
-        return h('button.lv-ctl' + (cls ? '.' + cls : ''), { type: 'button', title: key ? label + ' (' + key + ')' : label, onclick: fn }, [label, key ? h('kbd', { text: key }) : null]);
+        /* the button gives the focus back, so a later Space or Enter (a clicker) does not press it a second time */
+        return h('button.lv-ctl' + (cls ? '.' + cls : ''), { type: 'button', title: key ? label + ' (' + key + ')' : label, onclick: function (e) { this.blur(); fn(e); } }, [label, key ? h('kbd', { text: key }) : null]);
     }
     function drawBar() {
         LV.clear(bar);
@@ -304,6 +305,7 @@
         if (mode !== 'screen' || !pv || e.ctrlKey || e.metaKey || e.altKey) return;
         var t = e.target && e.target.tagName;
         if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
+        if (t === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;   // the button itself handles these
         var k = e.key, live = pv.s === 'live', did = true;
         if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { if (live) send({ t: 'next' }); else if (k !== ' ') startSession(); }
         else if (k === 'ArrowLeft' || k === 'PageUp') { if (live) send({ t: 'prev' }); }
