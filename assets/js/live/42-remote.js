@@ -32,7 +32,7 @@
                 cur.push(h('p.lv-sub', { text: a.done ? 'Solved: ' + a.pt : Object.keys(a.lock || {}).length + ' letters locked, ' + (a.active || 0) + ' people guessing. The message: ' + a.text }));
             }
             if (a.type === 'ballot') {
-                if (a.n) cur.push(h('p.lv-note.lv-win', { text: LV.ballotWin(a).line }), LV.ballotBars(a));
+                if (a.n) cur.push(LV.ballotBars(a, undefined, false, true));
                 cur.push(h('p.lv-sub', { text: LV.plural(a.total || 0, 'secret ballot', 'secret ballots') + (a.n ? '  ·  ' + a.counted + ' counted' + (a.bad ? ', ' + a.bad + ' rejected' : '') : a.shown ? '  ·  the projector is counting' : '  ·  “Close and count” ends the voting; the projector tab counts') }));
             } else if (a.opts) {
                 cur.push(LV.bars(a.opts, a.n, a.total, a.correct || null));
