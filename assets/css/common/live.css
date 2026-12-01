@@ -88,6 +88,12 @@ textarea.lv-in, .lv-ask-in { resize: vertical; }
 .lv-bar.is-wrong .lv-bar-head { color: var(--lv-muted); }
 .lv-bar.is-right .lv-bar-fill { background: var(--lv-right); }
 .lv-bar.is-right .lv-letter { background: var(--lv-right-soft); color: var(--lv-right); }
+.lv-bar.is-top .lv-bar-fill { background: var(--lv-right); }
+.lv-bar.is-top .lv-letter { background: var(--lv-right-soft); color: var(--lv-right); }
+.lv-bar.is-top .lv-bar-text { font-weight: 700; }
+.lv-win { color: var(--lv-right); font-weight: 700; }
+.lv-scr-win { margin: -1.4cqw 0 1.6cqw !important; color: var(--lv-right); font-size: 2.1cqw; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+.lv-scr-win + .lv-bars.is-big { gap: 1.1cqw; }
 .lv-bar.is-mine .lv-bar-text { font-weight: 700; }
 .lv-bar.is-mine .lv-bar-text::after { content: "  (you)"; color: var(--lv-muted); font-weight: 400; }
 

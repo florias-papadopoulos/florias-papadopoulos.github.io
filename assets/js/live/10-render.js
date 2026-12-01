@@ -52,6 +52,26 @@
         }));
     };
 
+    /* the result of a counted secret ballot: who came first, with votes and share of the valid ballots (ties name
+       every leader). top: the indices of the leaders, line: e.g. "First: Team one  ·  5 of 12 votes (42%)" */
+    LV.ballotWin = function (a) {
+        var n = a.n || [], max = Math.max.apply(null, n.concat([0]));
+        if (!max) return { top: [], line: 'No votes.' };
+        var top = [];
+        n.forEach(function (x, i) { if (x === max) top.push(i); });
+        var names = top.map(function (i) { return a.opts[i]; });
+        var votes = max + ' of ' + plural(a.counted, 'vote', 'votes') + (top.length > 1 ? ' each' : '') + ' (' + pct(max, a.counted) + '%)';
+        return { top: top, line: (top.length > 1 ? 'Tie for first: ' + names.join(' and ') : 'First: ' + names[0]) + '  ·  ' + votes };
+    };
+    /* bars of a counted ballot with the leaders highlighted */
+    function ballotBars(a, mine, big) {
+        var el = LV.bars(a.opts, a.n, a.counted, null, mine, big), top = LV.ballotWin(a).top;
+        top.forEach(function (i) { el.children[i].classList.add('is-top'); });
+        return el;
+    }
+    LV.ballotBars = ballotBars;
+    function votedLine(a) { return plural(a.counted, 'person', 'people') + ' voted' + (a.bad ? ', ' + plural(a.bad, 'ballot', 'ballots') + ' rejected (the proof did not check out)' : ''); }
+
     /* the ranking: 1. Milo 1840 */
     LV.boardList = function (top, meRank, big) {
         if (!top || !top.length) return h('p.lv-sub', { text: 'No points yet.' });
@@ -139,8 +159,9 @@
     function ballotPhone(a, on) {
         var kids = [];
         if (a.shown && a.n) {
-            kids.push(LV.bars(a.opts, a.n, a.counted, null, a.my));
-            kids.push(h('p.lv-note', { role: 'status', text: plural(a.counted, 'ballot', 'ballots') + ' counted' + (a.bad ? ', ' + plural(a.bad, 'ballot', 'ballots') + ' rejected (the proof did not check out)' : '') + '.' }));
+            kids.push(h('p.lv-note.lv-win', { role: 'status', text: LV.ballotWin(a).line }));
+            kids.push(ballotBars(a, a.my));
+            kids.push(h('p.lv-note', { text: votedLine(a) + '.' }));
         } else {
             var busy = !a.pk || a.cast || a.pending || a.shown;
             kids.push(h('ol.lv-opts', {}, a.opts.map(function (o, i) {
@@ -250,8 +271,9 @@
             kids.push(h('p.lv-scr-count', { text: plural(a.total || 0, 'answer', 'answers') + (show || a.shown ? '' : '  ·  results after the reveal') }));
         } else if (a.type === 'ballot') {
             if (a.n) {
-                kids.push(LV.bars(a.opts, a.n, a.counted, null, undefined, true));
-                kids.push(h('p.lv-scr-count', { text: plural(a.counted, 'ballot', 'ballots') + ' counted' + (a.bad ? ', ' + plural(a.bad, 'ballot', 'ballots') + ' rejected' : '') + '  ·  only the totals were decrypted' }));
+                kids.push(h('p.lv-scr-win', { text: LV.ballotWin(a).line + (a.bad ? '  ·  ' + plural(a.bad, 'ballot', 'ballots') + ' rejected' : '') }));
+                kids.push(ballotBars(a, undefined, true));
+                kids.push(h('p.lv-scr-count', { text: votedLine(a) + '  ·  only the totals were decrypted' }));
             } else {
                 kids.push(h('ol.lv-scr-opts', {}, a.opts.map(function (t, i) {
                     return h('li', {}, [h('span.lv-letter', { text: LV.LETTERS[i] }), h('span', { text: t })]);
