@@ -68,7 +68,9 @@
         mineBallot(view.act);
         if (view.act && view.act.end) view.act.left = Math.max(0, view.act.end - Date.now());
         if (!view.act || view.act.type !== 'cipher' || (view.act.lock || {})[sel]) sel = '';
-        LV.clear(main).appendChild(LV.phoneMain(view, { vote: vote, timeUp: timeUp, sel: sel, pick: pick, guess: guess, story: story }));
+        var ba = view.act && view.act.type === 'ballot' ? view.act : null;
+        LV.clear(main).appendChild(LV.phoneMain(view, { vote: vote, timeUp: timeUp, sel: sel, pick: pick, guess: guess, story: story,
+            choice: ba && choice.id === ba.id ? choice.i : undefined, choose: function (i) { choice = { id: ba && ba.id, i: i }; draw(); } }));
         document.title = view.title ? view.title + ' · live' : 'Live';
         var a = view.act;
         ask.hidden = !(view.ask || (a && a.type === 'questions'));
@@ -91,6 +93,7 @@
 
     /* ---------- the shared cipher: tap a letter (sel), then what it stands for ---------- */
     var sel = '';
+    var choice = { id: '', i: undefined };   // a secret ballot's answer picked but not yet submitted (this page only)
     function pick(x) { sel = sel === x ? '' : x; draw(); }
     function guess(x, y) {
         var a = view && view.act;

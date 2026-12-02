@@ -162,18 +162,23 @@
             kids.push(ballotBars(a, a.my));
             kids.push(h('p.lv-note', { text: votedLine(a) + '.' }));
         } else {
-            var busy = !a.pk || a.cast || a.pending || a.shown;
+            /* a tap only selects (on.choice: this phone's pick, kept by the audience page); "Submit my vote" sends it */
+            var busy = !a.pk || a.cast || a.pending || a.shown, pick = a.my !== undefined ? a.my : on.choice;
             kids.push(h('ol.lv-opts', {}, a.opts.map(function (o, i) {
-                return h('li', {}, [h('button.lv-opt' + (a.my === i ? '.is-mine' : ''), {
-                    type: 'button', disabled: busy, 'aria-pressed': a.my === i ? 'true' : null,
-                    onclick: function () { if (on.vote) on.vote(i); }
+                return h('li', {}, [h('button.lv-opt' + (pick === i ? '.is-mine' : ''), {
+                    type: 'button', disabled: busy, 'aria-pressed': pick === i ? 'true' : 'false',
+                    onclick: function () { if (on.choose) on.choose(i); else if (on.vote) on.vote(i); }
                 }, [h('span.lv-letter', { text: LV.LETTERS[i] }), h('span.lv-otext', { text: o })])]);
             })));
+            if (!a.cast && !a.pending && !a.shown && a.pk && on.choose) kids.push(h('button.lv-btn.lv-submit', {
+                type: 'button', disabled: pick === undefined, onclick: function () { if (pick !== undefined && on.vote) on.vote(pick); }
+            }, [pick === undefined ? 'Pick an answer first' : 'Submit my vote: ' + LV.LETTERS[pick]]));
             var note = a.shown ? 'Voting is closed. The speaker’s laptop is counting.' :
                 a.pending ? 'Encrypting your vote…' :
                 a.cast ? 'Your secret vote is in.' :
                 !a.pk ? 'Waiting for the speaker’s laptop to make the ballot key…' :
-                'Tap an answer. Your phone encrypts it before it is sent.';
+                pick === undefined ? 'Tap an answer, then submit. You can change your pick until you submit.' :
+                'You can still change your pick. Your phone encrypts it when you submit.';
             kids.push(h('p.lv-note', { role: 'status', text: note }));
             kids.push(h('p.lv-sub', { text: plural(a.total || 0, 'ballot', 'ballots') + ' in so far.' }));
         }

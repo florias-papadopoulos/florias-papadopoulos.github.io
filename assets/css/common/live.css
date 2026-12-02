@@ -550,3 +550,5 @@ button.lv-ct-tile:hover { background: var(--lv-navy-soft); }
 .lv-chests.is-many .lv-chest-name { grid-column: 1 / -1; -webkit-line-clamp: 1; font-size: 1cqw; }
 .lv-chests.is-many .lv-chest-n, .lv-chests.is-many .lv-chest-sum { grid-column: 1 / -1; font-size: 0.85cqw; }
 .lv-chests.is-many .lv-chest-drop { font-size: 1.2cqw; }
+.lv-submit { width: 100%; margin-top: 12px; min-height: 50px; font-size: 17px; }
+.lv-submit:disabled { opacity: 0.5; }
