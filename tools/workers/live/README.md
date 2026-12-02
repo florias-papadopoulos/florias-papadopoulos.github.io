@@ -67,7 +67,7 @@ Local development with wrangler: create `.dev.vars` (ignored by git) with `DEV=1
   Cloudflare. The message protocol is listed at the top of `src/session.js`, the HTTP routes at the top of
   `src/index.js`.
 
-Limits against abuse: 2000 characters per message; a connection that has not said hello within 10 s is closed when
+Limits against abuse: 8000 characters per message (a 20 answer secret ballot must fit); a connection that has not said hello within 10 s is closed when
 the next one arrives (pings alone, which the auto-response answers without waking the object, cannot hold a place);
 500 joined phones per session, 600 audience connections in all (the oldest without a hello makes room), 150 from one
 address (an IPv6 /64), 300 new phones from one address while the object is awake, 2000 phones that keep anything per
@@ -93,10 +93,10 @@ a script can send any Origin, so the join secret and the presenter key are the r
 
 ## Secret ballots
 
-Activity type `ballot` (2 to 5 answers; `LIMITS.ballotOpts`). The cryptography is in the site's
+Activity type `ballot` (2 to 20 answers; `LIMITS.ballotOpts`). The cryptography is in the site's
 `assets/js/live/15-ballot.js` (exponential ElGamal on P-256 with proofs that a ballot is one vote for one answer); its
 README describes the flow. This worker only stores and forwards: a phone's `vote` carries the encrypted ballot
-(`ballotShape` checks its form, about 1,550 characters for 5 answers), kept under `b:<activity>:<id>`, one per phone,
+(`ballotShape` checks its form, about 310 characters per answer, some 6,300 for 20), kept under `b:<activity>:<id>`, one per phone,
 copies of another ballot's ciphertexts refused; the projector sends the public key (`bkey`, fixed once a ballot uses
 it), fetches all ballots (`bget`, 100 to a message), checks the proofs and sends the decrypted counts (`tally`, only
 after `reveal` closed the ballot, and only if counts plus rejected ballots equal the ballots stored). The proofs are not

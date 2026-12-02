@@ -534,3 +534,19 @@ button.lv-ct-tile:hover { background: var(--lv-navy-soft); }
 .lv-show-go { font-size: 1.6cqw; }
 .lv-show-wait { color: var(--lv-muted); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .lv-scene, .lv-tile-lock, .lv-seal, .lv-trip-env, .lv-fenv, .lv-fenv-st, .lv-gate, .lv-chest, .lv-chest-drop, .lv-chest-lid, .lv-keyfly-i { animation: none !important; } .lv-trip-env { left: 40%; } }
+
+/* secret ballots with more than 6 answers (up to 20): two columns on the projector, compact chests in the count */
+.lv-scr-opts.is-many { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9cqw 3cqw; }
+.lv-scr-opts.is-many li { gap: 1cqw; font-size: 1.7cqw; }
+.lv-bars.is-big.is-many { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8cqw 3cqw; font-size: 1.5cqw; }
+.lv-bars.is-big.is-many > li, .lv-bars.is-big.is-many .lv-bar-text { min-width: 0; }
+.lv-bars.is-big.is-many .lv-bar-track { height: 0.9cqw; margin-top: 0.3cqw; }
+.lv-bars.is-big.is-many .lv-bar-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-chests.is-many { grid-template-columns: repeat(auto-fill, minmax(13cqw, 1fr)); gap: 0.7cqw; align-self: start; }
+.lv-chests.is-many .lv-chest { grid-template-columns: auto auto 1fr; justify-items: start; align-items: center; min-height: 0; padding: 0.5cqw 0.7cqw; gap: 0.1cqw 0.5cqw; text-align: left; }
+.lv-chests.is-many .lv-chest-l { width: 1.8cqw; height: 1.8cqw; font-size: 1.1cqw; }
+.lv-chests.is-many .lv-chest-lid { font-size: 2cqw; }
+.lv-chests.is-many .lv-chest-t { font-size: 2cqw; }
+.lv-chests.is-many .lv-chest-name { grid-column: 1 / -1; -webkit-line-clamp: 1; font-size: 1cqw; }
+.lv-chests.is-many .lv-chest-n, .lv-chests.is-many .lv-chest-sum { grid-column: 1 / -1; font-size: 0.85cqw; }
+.lv-chests.is-many .lv-chest-drop { font-size: 1.2cqw; }

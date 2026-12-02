@@ -10,14 +10,14 @@ export const LIMITS = {
     opt: 80,           // characters of one answer
     minOpts: 2,
     maxOpts: 6,
-    ballotOpts: 5,     // answers of a secret ballot (each answer makes the encrypted ballot bigger: 5 is about 1,550
-                       // characters, under msg)
+    ballotOpts: 20,    // answers of a secret ballot (each answer makes the encrypted ballot bigger by about 310 characters:
+                       // 20 is about 6,300, under msg; the projector checks some 5 ms of proofs per answer and ballot)
     acts: 60,          // activities in one plan (quick polls during the talk add to the session, up to acts + 20)
     quick: 20,
     plans: 200,        // plans kept for one presenter
     planBytes: 64000,  // a saved plan as JSON, in UTF-8 bytes (so a plan and a session's meta stay far below the
                        // storage limit of one value, 128 KiB on the old storage and 2 MB on SQLite)
-    msg: 2000,         // characters of one WebSocket message
+    msg: 8000,         // characters of one WebSocket message (a secret ballot of ballotOpts answers must fit)
     ask: 200,          // characters of an audience question
     nick: 20,
     minSecs: 5,

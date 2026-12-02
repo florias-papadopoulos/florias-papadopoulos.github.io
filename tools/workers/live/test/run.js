@@ -520,7 +520,13 @@ test('secret ballot: key, one encrypted ballot each, no copies, closed by the re
     const B = createRequire(import.meta.url)('../../../../assets/js/live/15-ballot.js');
     const plan = P.checkPlan({ title: 'Teams', acts: [{ type: 'ballot', q: 'Best team?', opts: ['Red', 'Blue', 'Green'] }] }, 'pkc27', seq(5));
     assert.ok(!plan.error, plan.error);
-    assert.ok(P.checkPlan({ title: 'T', acts: [{ type: 'ballot', q: 'q', opts: ['1', '2', '3', '4', '5', '6'] }] }, 'pkc27').error, 'at most 5 answers');
+    const many = function (k) { return Array.from({ length: k }, function (v, i) { return 'Team ' + (i + 1); }); };
+    assert.ok(P.checkPlan({ title: 'T', acts: [{ type: 'ballot', q: 'q', opts: many(P.LIMITS.ballotOpts + 1) }] }, 'pkc27').error, 'at most ' + P.LIMITS.ballotOpts + ' answers');
+    assert.ok(!P.checkPlan({ title: 'T', acts: [{ type: 'ballot', q: 'q', opts: many(P.LIMITS.ballotOpts) }] }, 'pkc27', seq(5)).error, P.LIMITS.ballotOpts + ' answers are fine');
+    /* the largest ballot, as a phone sends it, fits in one message */
+    const kp0 = B.keyPair(), big = B.makeBallot(kp0.pk, P.LIMITS.ballotOpts, P.LIMITS.ballotOpts - 1, 'pkc27', 'abcdefgh');
+    assert.ok(P.ballotShape(big, P.LIMITS.ballotOpts));
+    assert.ok(JSON.stringify({ t: 'vote', a: 'abcdefgh', c: big }).length < P.LIMITS.msg, 'a ' + P.LIMITS.ballotOpts + ' answer ballot fits in a message');
     const b = setup();
     S.setPlan(b.st, P.withJoin(plan.plan, null, rnd));
     const p = b.pres(), x = b.phone(T1), y = b.phone(T2), z = b.phone(T3);

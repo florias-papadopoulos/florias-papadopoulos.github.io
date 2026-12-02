@@ -239,7 +239,7 @@
     function makeBallot(pk, k, choice, session, act) {
         var Y = decP(pk);
         if (!Y) throw new Error('bad key');
-        if (!(k >= 2 && k <= 5) || !(choice >= 0 && choice < k)) throw new Error('bad choice');
+        if (!(k >= 2 && k <= api.MAX) || !(choice >= 0 && choice < k)) throw new Error('bad choice');
         var YT = table(Y), ctx = ctxOf(session, act, pk, k), c = [], p = [], R = _0, SA = INF, SB = INF;
         for (var j = 0; j < k; j++) {
             var m = j === choice ? 1 : 0, r = scalar();
@@ -321,7 +321,7 @@
         });
     }
     var api = { keyPair: keyPair, makeBallot: makeBallot, verifier: verifier, shapeOk: shapeOk, sums: sums, addTo: addTo,
-        decrypt: decrypt, MAX: 5,
+        decrypt: decrypt, MAX: 20,
         /* for the tests */
         _: { sha256: sha256, mulG: mulG, mul: mul, add: add, encP: encP, decP: decP, encS: encS, decS: decS, affine: affine, G: G, N: N, P: P,
             setRandom: function (f) { rnd = f; } } };

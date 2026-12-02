@@ -54,11 +54,11 @@
     function build(a, el, phase) {
         var ui = { chests: [], feed: h('ol.lv-flight'), gate: h('div.lv-gate', {}, [h('span.lv-gate-i', { text: '🛡️' }), h('span.lv-gate-t', { text: 'ZK check' }), h('span.lv-gate-s')]), foot: h('div.lv-show-foot') };
         S.last.slice().reverse().forEach(function (f) { ui.feed.insertBefore(card(f), ui.feed.firstChild); });
-        var chests = h('div.lv-chests', { style: '--k:' + a.opts.length }, a.opts.map(function (o, j) {
+        var chests = h('div.lv-chests' + (a.opts.length > 5 ? '.is-many' : ''), { style: '--k:' + a.opts.length }, a.opts.map(function (o, j) {
             var c = { n: h('span.lv-chest-n'), v: h('code.lv-val'), lid: h('span.lv-chest-lid', { text: '🔒' }), t: h('span.lv-chest-t'), drop: h('span.lv-chest-drop', { text: '🔒' }) };
             c.el = h('div.lv-chest', { style: '--j:' + j }, [
                 h('span.lv-chest-l', { text: LV.LETTERS[j] }), c.drop, c.lid, c.t,
-                h('span.lv-chest-name', { text: o }), c.n, h('span.lv-chest-sum', {}, [M('ΣB_' + (j + 1)), ' ', c.v])]);
+                h('span.lv-chest-name', { text: o }), c.n, h('span.lv-chest-sum', {}, [M('ΣB_{' + (j + 1) + '}'), ' ', c.v])]);
             ui.chests.push(c);
             return c.el;
         }));

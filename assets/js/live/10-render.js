@@ -62,6 +62,7 @@
        share and votes (the projector shows the others on a key, A) */
     function ballotBars(a, mine, big, all) {
         var el = LV.bars(a.opts, a.n, a.counted, null, mine, big), top = LV.ballotWin(a).top;
+        if (big && a.opts.length > 6) el.classList.add('is-many');   // a long ballot: two columns on the projector
         Array.prototype.forEach.call(el.children, function (li, i) {
             if (top.indexOf(i) >= 0) li.classList.add('is-top');
             else if (!all) li.classList.add('is-veiled');
@@ -274,7 +275,7 @@
                 kids.push(ballotBars(a, undefined, true, o.all));
                 kids.push(h('p.lv-scr-count', { text: 'Only the totals were decrypted' }));
             } else {
-                kids.push(h('ol.lv-scr-opts', {}, a.opts.map(function (t, i) {
+                kids.push(h('ol.lv-scr-opts' + (a.opts.length > 6 ? '.is-many' : ''), {}, a.opts.map(function (t, i) {
                     return h('li', {}, [h('span.lv-letter', { text: LV.LETTERS[i] }), h('span', { text: t })]);
                 })));
                 kids.push(h('p.lv-scr-count', { text: plural(a.total || 0, 'secret ballot', 'secret ballots') + (a.shown ? '  ·  counting…' : '  ·  encrypted on each phone, only the total is decrypted') }));

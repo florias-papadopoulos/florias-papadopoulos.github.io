@@ -125,7 +125,7 @@
         var a = p && p.acts[A.sel];
         if (!a) { previewBox.appendChild(h('p.lv-sub', { text: 'Add an activity to see how the phone and the projector will look.' })); return; }
         var opts = a.opts ? a.opts.map(function (o, k) { return o || 'Answer ' + LV.LETTERS[k]; }) : undefined;
-        var n = opts ? opts.map(function (o, k) { return [14, 9, 4, 7, 3, 2][k]; }) : undefined, total = n ? n.reduce(function (s, x) { return s + x; }, 0) : 0;
+        var n = opts ? opts.map(function (o, k) { return [14, 9, 4, 7, 3, 2][k] || 1 + (k * 7) % 5; }) : undefined, total = n ? n.reduce(function (s, x) { return s + x; }, 0) : 0;
         var top = NAMES.map(function (x, k) { return { n: x, p: 4200 - k * 310 }; });
         var x = { id: 'preview', type: a.type, q: a.q || '(no question yet)', opts: opts, shown: after && !!opts };
         if (a.type === 'quiz') { x.secs = a.secs; x.left = after ? 0 : a.secs * 600; }

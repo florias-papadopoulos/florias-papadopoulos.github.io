@@ -29,7 +29,7 @@ pet), the styles `assets/css/common/live.css` (all under `.lv`). The worker addr
 | `50-admin.js` | The presenter page: talks, the plan form, saving |
 | `55-admin-side.js` | Its side column: preview, QR code downloads, rehearsal, results export (CSV cells that start with `=`, `+`, `-`, `@`, a tab or a line break get a `'` first, so audience text cannot run as a spreadsheet formula) |
 
-**Secret ballots** (activity type `ballot`, 2 to 5 answers). When a ballot opens, the projector page (never the
+**Secret ballots** (activity type `ballot`, 2 to 20 answers). When a ballot opens, the projector page (never the
 remote) makes a key pair, keeps the secret key in this browser's localStorage (`live-bsk:<session>:<activity>`,
 deleted after two days) and sends the public key; while no ballot is in, a projector without the key takes over with
 a new one. Each phone encrypts a 1 for its answer and a 0 for the others, with a zero knowledge proof that every

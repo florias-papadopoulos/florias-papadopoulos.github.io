@@ -526,9 +526,10 @@ function presenter(st, att, msg, info) {
         break;
     }
     case 'bget': {
-        /* every ballot of an activity, 100 to a message (a ballot is at most about 1,500 characters) */
+        /* every ballot of an activity, about 150,000 characters to a message (a ballot is some 310 per answer) */
         const b = st.bal[msg.a], list = b ? Object.keys(b.by).map(function (k) { return b.by[k]; }) : [];
-        for (let i = 0; i < list.length || i === 0; i += 100) r.out.push({ to: 'me', m: { t: 'bals', a: msg.a, list: list.slice(i, i + 100), last: i + 100 >= list.length } });
+        const act = m.acts.filter(function (x) { return x.id === msg.a; })[0], per = Math.max(20, Math.floor(500 / ((act && act.opts && act.opts.length) || 5)));
+        for (let i = 0; i < list.length || i === 0; i += per) r.out.push({ to: 'me', m: { t: 'bals', a: msg.a, list: list.slice(i, i + per), last: i + per >= list.length } });
         return r;
     }
     case 'tally': {
