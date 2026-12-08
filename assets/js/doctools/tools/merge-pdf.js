@@ -2,7 +2,7 @@
 import { pdfResult, hint, steps } from "./common.js";
 
 export default {
-    accept: ["pdf"], types: ".pdf,application/pdf", multi: true, order: true, pages: true,
+    accept: ["pdf"], types: ".pdf,application/pdf", multi: true, order: true, pages: true, unlock: true,
     drop: "Choose PDF files", wrong: "Merge PDFs takes PDF files.", runLabel: "Merge",
     min: 2, minText: "Choose at least two PDFs to merge.",
     setup(ctx) {

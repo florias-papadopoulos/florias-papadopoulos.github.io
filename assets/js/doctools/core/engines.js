@@ -3,11 +3,14 @@
 //     pdfjs()        -> the pdf.js module, its worker started from a blob: URL (README.md, privacy rules)
 //     openPdf(bytes, more) -> a pdf.js document (more: extra getDocument options) (a copy of the bytes is handed over; free it with doc.loadingTask.destroy())
 //     work(op, args, transfer, onProgress) -> the PDF worker's answer (work/worker.js)
+//     unlock(bytes)  -> the PDF saved again by MuPDF without its encryption (one that opens without a password
+//                       but has restrictions; pdf-lib cannot read those), in the MuPDF worker (worker.js); throws
+//                       code "PASSWORD" if it needs a password to open, "WORKER" if the engine failed
 //     blobWorker(urls) -> a module Worker whose only lines import the given URLs (netreport first)
 //     fflate(), docx() -> their modules; mammoth() -> the mammoth object (a classic script)
 //     zip(files) -> Blob of a ZIP ([{ name, data: Uint8Array }], stored without compression: pictures and PDFs
 //                   are compressed already)
-//     reset()        -> stops the workers (after an engine failure; they start again when needed)
+//     reset()        -> stops the workers (the MuPDF one too) (after an engine failure; they start again when needed)
 //   }
 // cfg (from the page's data-engines): { pdflib, fontkit, pdfjs (folder), mammoth, docx, fflate, mupdf, work,
 //   netreport, compress (the Compress PDF tool's module), compressWorker }
@@ -81,6 +84,44 @@ export function makeEngines(cfg, net) {
         });
     }
 
+    // MuPDF (worker.js, AGPL like this page code), only for unlock(): started the first time a PDF needs it
+    let mu = null, muReady = null, muStop = null;
+    const muPending = new Map();
+    function startMu() {
+        mu = blobWorker([cfg.netreport, cfg.compressWorker]);
+        muReady = new Promise((resolve, reject) => {
+            muStop = reject;
+            mu.addEventListener("message", (e) => {
+                const m = e.data;
+                if (!m || m.dtnet) return;
+                if (m.ready) { resolve(); return; }
+                const p = muPending.get(m.id);
+                if (!p || m.progress) return;
+                muPending.delete(m.id);
+                if (m.ok) p.resolve(m.out);
+                else p.reject(Object.assign(new Error(m.err), { code: m.err === "PASSWORD" ? "PASSWORD" : "BROKEN" }));
+            });
+            mu.addEventListener("error", () => {
+                const err = Object.assign(new Error("WORKER"), { code: "WORKER" });
+                reject(err);
+                for (const p of muPending.values()) p.reject(err);
+                muPending.clear();
+                mu = null; muReady = null;
+            });
+        });
+        return muReady;
+    }
+    async function unlock(bytes) {
+        if (!mu) startMu();
+        await muReady;
+        if (!mu) throw Object.assign(new Error("STOPPED"), { code: "STOPPED" });
+        const id = ++seq;
+        return new Promise((resolve, reject) => {
+            muPending.set(id, { resolve, reject });
+            mu.postMessage({ id, op: "unlock", engine: abs(cfg.mupdf), bytes }, [bytes]);
+        });
+    }
+
     const fflate = lazy("fflate", () => import(abs(cfg.fflate)));
     const docx = lazy("docx", () => import(abs(cfg.docx)));
     const mammoth = lazy("mammoth", () => new Promise((resolve, reject) => {
@@ -109,7 +150,12 @@ export function makeEngines(cfg, net) {
         worker = null;
         for (const p of pending.values()) p.reject(Object.assign(new Error("STOPPED"), { code: "STOPPED" }));
         pending.clear();
+        if (mu) mu.terminate();
+        if (muStop) muStop(Object.assign(new Error("STOPPED"), { code: "STOPPED" }));
+        mu = null; muReady = null; muStop = null;
+        for (const p of muPending.values()) p.reject(Object.assign(new Error("STOPPED"), { code: "STOPPED" }));
+        muPending.clear();
     }
 
-    return { pdfjs, openPdf, work, blobWorker, fflate, docx, mammoth, zip, reset, cfg, abs };
+    return { pdfjs, openPdf, work, unlock, blobWorker, fflate, docx, mammoth, zip, reset, cfg, abs };
 }

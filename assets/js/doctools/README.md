@@ -8,7 +8,10 @@ PDF, PDF to Word, Word to PDF, PDF to text, Text to PDF. The plan is kept outsid
 Licence: Compress PDF uses MuPDF and runs inside the page all tools share, so the shared page code and the Compress
 files are under the GNU Affero General Public License 3 or later: `page.js`, `core/`, `work/netreport.js`, `compress.js`,
 `worker.js` and `tools/compress-pdf.js`. The other tools (the rest of `tools/` and `work/`) never load MuPDF and are all
-rights reserved like the site's other code (LICENSE.md). Engines are served unchanged from
+rights reserved like the site's other code (LICENSE.md). The page code also uses MuPDF itself, for Merge, Split,
+Reorder and Rotate: a PDF that opens without a password but has restrictions is encrypted inside, which pdf-lib cannot
+read, so `core/app.js` has the MuPDF worker (`worker.js`, op `unlock`, through `core/engines.js unlock()`) save it again
+without the encryption before the tool runs. Those four tools' pages state it, with MuPDF's licence. Engines are served unchanged from
 `static/engines/` (see its README.md for sources, licences and SHA-256).
 
 ## One page, many tools
@@ -53,6 +56,8 @@ A tool module exports an object:
   types: ".pdf,...",          // the file chooser's accept list
   multi: true, order: true,   // several files; the list can be reordered (arrows, drag)
   pages: true,                // the core counts the pages of each PDF (pdf.js) and shows them; locked PDFs are marked
+  unlock: true,               // the tool reads its PDFs with pdf-lib: the core first removes the encryption of PDFs
+                              // with restrictions but no password (found by pdf.js when counting pages, needs pages)
   auto: false,                // true: runs by itself on every change of files or options (Compress), no Run button
   min, minText,               // at least this many files, else this message
   drop, wrong, runLabel,      // drop zone title, the message for a wrong kind of file, the Run button's text
@@ -75,7 +80,8 @@ the preview, and "Continue with" for every tool that takes `items` (default: the
 `blob` is only a message (Compress: "already compact").
 
 `engines` (core/engines.js): `pdfjs()`, `openPdf(bytes, moreOptions)`, `work(op, args, transfer, onProgress)` (the PDF
-worker: ops `count, merge, split, organize, images, text, flow`, see work/worker.js), `blobWorker(urls)`, `fflate()`,
+worker: ops `count, merge, split, organize, images, text, flow`, see work/worker.js), `unlock(bytes)` (MuPDF, used by
+the core for `unlock` tools), `blobWorker(urls)`, `fflate()`,
 `docx()`, `mammoth()`, `zip(files)`, `reset()`, `cfg`, `abs(url)`.
 
 Adding a tool: `content/doctools/<id>.md`, `tools/<id>.js`, an entry in `tools/index.js`, its page in the counter's list

@@ -4,7 +4,7 @@ import { parseRanges, everyN, perPage, pagesOf, rangeName } from "../core/ranges
 import { pdfResult, zipOrOne, steps } from "./common.js";
 
 export default {
-    accept: ["pdf"], types: ".pdf,application/pdf", multi: false, pages: true,
+    accept: ["pdf"], types: ".pdf,application/pdf", multi: false, pages: true, unlock: true,
     drop: "Choose a PDF file", wrong: "Split PDF takes a PDF file.", runLabel: "Split",
     setup(ctx) {
         const { el, choice } = ctx.ui;

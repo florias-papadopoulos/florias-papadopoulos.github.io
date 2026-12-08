@@ -18,6 +18,7 @@ const MIME = { pdf: "application/pdf", zip: "application/zip", text: "text/plain
 const ERRORS = {
     LOCKED: "is locked with a password. Open it, save a copy without the password, then try again.",
     BROKEN: "could not be read as a PDF: it may be damaged.",
+    RESTRICTED: "has restrictions (such as no editing) but no password: the new file is made without them.",
     WORKER: "The engine stopped (often: not enough memory for this file). Try a smaller file, or a computer.",
 };
 
@@ -36,7 +37,7 @@ export function startApp(TOOLS) {
     const runBtn = $("dt-run"), msg = $("dt-msg"), prog = $("dt-prog"), resBox = $("dt-results"), list = $("dt-inputs");
 
     let cur = null;          // { id, def, ctx }
-    let inputs = [];         // { id, name, size, type, kind, bytes, pages, err, pdf }
+    let inputs = [];         // { id, name, size, type, kind, bytes, pages, restricted, unlocked, err, pdf }
     let results = [];        // { name, blob, kind, url, ... }
     let running = false, again = false, nextId = 1, generation = 0;
     const stash = new Map(); // tool id -> its inputs, for the browser's Back button (in memory only)
@@ -151,6 +152,7 @@ export function startApp(TOOLS) {
             head.appendChild(btns);
             li.appendChild(head);
             if (inp.err) li.appendChild(el("div", "dt-status dt-err", inp.name + " " + ERRORS[inp.err]));
+            else if (def.unlock && (inp.restricted || inp.unlocked)) li.appendChild(el("div", "dt-status", inp.name + " " + ERRORS.RESTRICTED));
             list.appendChild(li);
         });
     }
@@ -187,6 +189,9 @@ export function startApp(TOOLS) {
                 try {
                     const d = await pdfOf(inp);
                     inp.pages = d.numPages;
+                    // encrypted although it opened without a password: only restrictions (unlockInputs below)
+                    const md = await d.getMetadata().catch(() => null);
+                    inp.restricted = !!(md && md.info && md.info.EncryptFilterName);
                 } catch (e) {
                     inp.err = e && e.name === "PasswordException" ? "LOCKED" : "BROKEN";
                     closePdf(inp);
@@ -200,6 +205,31 @@ export function startApp(TOOLS) {
         if (def.auto) runSoon();
     }
     const usable = () => inputs.filter((i) => !i.err);
+
+    // the tools that copy pages with pdf-lib (def.unlock) cannot read an encrypted PDF, and a PDF with restrictions
+    // but no password to open it is encrypted all the same: MuPDF saves such a file again without the encryption
+    // first (engines.unlock). The page keeps the unlocked copy in place of the original, in memory as before.
+    async function unlockInputs(def) {
+        if (!def.unlock) return;
+        for (const inp of usable()) {
+            if (!inp.restricted || inp.kind !== "pdf") continue;
+            progress("Removing the restrictions of " + inp.name + "...", 0, 0);
+            try {
+                inp.bytes = await engines.unlock(inp.bytes.slice(0));
+            } catch (e) {
+                if (e && (e.code === "PASSWORD" || e.code === "BROKEN")) {
+                    inp.err = e.code === "PASSWORD" ? "LOCKED" : "BROKEN";
+                    closePdf(inp);
+                    renderInputs();
+                    e.code = inp.err;
+                    e.file = inp.name;
+                }
+                throw e;
+            }
+            inp.restricted = false;
+            inp.unlocked = true;
+        }
+    }
 
     /* running */
     function runSoon() { if (running) again = true; else run(); }
@@ -215,6 +245,8 @@ export function startApp(TOOLS) {
         if (!def.auto) clearResults();
         progress("Starting...", 0, 0);
         try {
+            await unlockInputs(def);
+            if (!cur || cur.id !== id) return;
             const out = await def.run(cur.ctx);
             if (!cur || cur.id !== id) return;
             if (out) showResults(out);

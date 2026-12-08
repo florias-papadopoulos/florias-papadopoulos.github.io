@@ -3,7 +3,7 @@ import { pageGrid } from "./pages.js";
 import { pdfResult, hint } from "./common.js";
 
 export default {
-    accept: ["pdf"], types: ".pdf,application/pdf", multi: false, pages: true,
+    accept: ["pdf"], types: ".pdf,application/pdf", multi: false, pages: true, unlock: true,
     drop: "Choose a PDF file", wrong: "Reorder pages takes a PDF file.", runLabel: "Save the new order",
     setup(ctx) {
         hint(ctx, "Drag a page to its new place (on a phone: hold it a moment first), or use its arrows. × deletes a page.");

@@ -3,7 +3,7 @@ import { pageGrid } from "./pages.js";
 import { pdfResult, hint } from "./common.js";
 
 export default {
-    accept: ["pdf"], types: ".pdf,application/pdf", multi: false, pages: true,
+    accept: ["pdf"], types: ".pdf,application/pdf", multi: false, pages: true, unlock: true,
     drop: "Choose a PDF file", wrong: "Rotate pages takes a PDF file.", runLabel: "Save the turned pages",
     setup(ctx) {
         hint(ctx, "Turn every page with the buttons above the pages, or one page with the arrows under it.");
