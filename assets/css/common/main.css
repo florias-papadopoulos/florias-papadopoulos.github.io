@@ -85,3 +85,21 @@ pre:hover .copy-code {
 /* a demo page's note under the title (layouts/partials/demo-note.html) */
 .demo-note { margin: 6px 0 14px; padding: 8px 12px; border: 1px solid #f2c94c; border-left-width: 4px; border-radius: 8px; background: #fffbeb; color: #5b4500; font-size: 14px; line-height: 1.45; }
 .demo-note strong { color: #3f2f00; }
+/* a tapped link to another page: a thin bar along the top until the new page is there (assets/js/site/leaving.js);
+   it creeps towards the right end and never quite gets there, the new page replaces it. In the lab it takes the
+   section's colour */
+html.leaving body::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2147483647;
+    width: 100%;
+    height: 3px;
+    background: var(--sec, #2563eb);
+    transform-origin: 0 50%;
+    pointer-events: none;
+    animation: leaving-bar 12s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+@keyframes leaving-bar { from { transform: scaleX(0.12); } to { transform: scaleX(0.92); } }
+@media (prefers-reduced-motion: reduce) { html.leaving body::after { animation: none; transform: scaleX(0.5); } }

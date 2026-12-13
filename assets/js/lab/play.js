@@ -25,6 +25,7 @@
     /* the key's page appears at once, without the cross-fade (assets/js/site/door.js reads this on the next page) */
     function go(on) {
         try { sessionStorage.setItem('door', '1'); } catch (e) { /* no storage: a plain cross-fade */ }
+        if (window.siteLeaving) window.siteLeaving();
         location.href = destination(on);
     }
     /* the other side's page fetched ahead, quietly, so the key opens it from the cache: once the page is idle, and

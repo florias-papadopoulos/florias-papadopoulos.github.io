@@ -35,6 +35,7 @@
        scripts for the Content-Security-Policy. The theme's scroll-to-top, theme-toggle and code-copy scripts are left
        out: those features are off here (config.yml: disableScrollToTop, disableThemeToggle) or never rendered (code-copy
        buttons: single pages only, and project pages are redirects). */}}
-{{- /* with assets/js/site/prefetch.js: pages are fetched when a link is about to be clicked */}}
-{{- $footer := slice (resources.Get "js/site/footer.js") (resources.Get "js/site/prefetch.js") | resources.Concat "js/footer.bundle.js" | minify | fingerprint }}
+{{- /* with assets/js/site/prefetch.js: pages are fetched when a link is about to be clicked; and assets/js/site/leaving.js:
+       a bar along the top while a clicked page is on its way */}}
+{{- $footer := slice (resources.Get "js/site/footer.js") (resources.Get "js/site/prefetch.js") (resources.Get "js/site/leaving.js") | resources.Concat "js/footer.bundle.js" | minify | fingerprint }}
 <script src="{{ $footer.RelPermalink }}" integrity="{{ $footer.Data.Integrity }}" defer></script>

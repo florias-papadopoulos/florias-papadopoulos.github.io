@@ -46,6 +46,7 @@
             if (box.querySelector('.ch-consent-remember').checked) localStorage.setItem('ch-maps-ok', '1');
             sessionStorage.setItem('ch-maps-ok', '1');
         } catch (e) { /* no storage: the page asks once more */ }
+        if (window.siteLeaving) window.siteLeaving();
         location.href = flag.href;
     });
 })();
