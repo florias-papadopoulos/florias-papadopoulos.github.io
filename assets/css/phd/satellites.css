@@ -114,3 +114,7 @@
     .sat-ca-form select { font-size: 16px; }
 }
 
+/* phones and touch screens: the speed buttons at least 44 px each way, a comfortable size for a finger */
+@media (pointer: coarse), (max-width: 700px) {
+    .sat-speeds button { min-width: 44px; min-height: 44px; }
+}

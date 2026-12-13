@@ -7,7 +7,10 @@
    title, the semester (or year) labels of the rail and the entries that are in view, above their pictures so it does
    not hide titles. When the page scrolls, it rides along on whatever it sits on and drops down when that leaves the
    window. It never sits on opened entries and moves away soon when one opens under it. On phones it is a little smaller
-   (66 x 54) and does the same, with longer naps on the ground in a corner. No symbols or reset button here (home page only). */
+   (66 x 54) and does the same, with longer naps on the ground in a corner. No symbols or reset button here (home page only).
+   It never sits on links, buttons, form fields or headings (keepClear below; the rows and game cards it perches on
+   are left out of that list, it sits on their tops on purpose): where none of its spots is free, as often on a
+   phone, it fades back and taps go through it (cat-core.js). */
 (function () {
     function boot() {
     'use strict';
@@ -33,6 +36,7 @@
     }
     /* would the cat with its feet at t hide part of an opened entry? */
     function covers(t) {
+        if (api.hides(t)) return true;
         var sz = api.size(), x0 = t.x - sz.w / 2 + 6, x1 = t.x + sz.w / 2 - 6, y0 = t.y - sz.h + 6, y1 = t.y - 2;
         return openRects().some(function (r) { return x1 > r.x && x0 < r.x + r.w && y1 > r.y && y0 < r.y + r.h; });
     }
@@ -99,6 +103,13 @@
     }
     /* somewhere on the bottom edge: on desktop mostly in the margins beside the page, on phones in a corner */
     function wander() {
+        for (var i = 0; i < 12; i++) {           /* a free place if there is one (keepClear), else the last one tried */
+            var x = wanderOnce();
+            if (!api.hides({ x: x, y: ground() })) return x;
+        }
+        return x;
+    }
+    function wanderOnce() {
         var W = layer.clientWidth;
         if (phone) return Math.random() < 0.75 ? rnd(W - 64, W - 34) : rnd(34, 64);
         var m = page.getBoundingClientRect(), left = m.left - 50, right = W - m.right - 50;
@@ -122,7 +133,7 @@
         return false;
     }
     function start() {
-        if (phone) return { kind: 'ground', x: layer.clientWidth - 48 };
+        if (phone) { var x0 = layer.clientWidth - 48; return { kind: 'ground', x: api.hides({ x: x0, y: ground() }) ? wander() : x0 }; }
         var first = perches().filter(function (p) { return p.kind === 'rail' && api.spotOn(p, 0.5).y > api.size().h + 34 && api.spotOn(p, 0.5).y < ground() - 12; })[0];
         if (first) { first.fx = 0.5; return first; }
         return { kind: 'ground', x: wander() };
@@ -143,6 +154,7 @@
             if (s.y < sz.h * 0.75) return api.fall(s.x, s.y + 6);
             api.place(s.x, s.y);
         } else return;
+        api.shy();
         if (covers(s)) {
             if (!moveSoon) moveSoon = setTimeout(function () { moveSoon = null; if (!api.moving() && covers(api.pos())) api.decide(); }, 600);
         }
@@ -161,6 +173,7 @@
             return phone ? { w: 66, h: 54 } : { w: 88, h: 72 };
         },
         ground: ground,
+        keepClear: 'a[href]:not(.tl-toggle), button:not(.tl-toggle):not(.game-card):not(.arcade-tab), input, select, textarea, label, summary, h1, h2, h3',
         reach: 520,
         climb: 460,
         perches: perches,

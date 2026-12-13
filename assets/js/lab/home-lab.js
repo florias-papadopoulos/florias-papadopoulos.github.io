@@ -311,7 +311,9 @@
         push('.home .profile-photo', 'photo');
         /* the name: a big hop is fine, a little less room above is enough; it leaves after each bat (walking along the name it
            would cross the gaps of letters it knocked off) and lands again on a letter still there */
-        if (h1 && there().length) push('.home .name-block h1', 'name', { w: 3, room: CH - 6, hop: 480 });   /* no letters left: nothing to bat there */
+        /* on phones (no floating symbols) the title is its only perch: it hops from letter to letter there (again), or it
+           would sit still on it for good */
+        if (h1 && there().length) push('.home .name-block h1', 'name', { w: 3, room: CH - 6, hop: 480, again: !glyphs.length });   /* no letters left: nothing to bat there */
         /* not the chips: sitting there, the cat would cover the tagline */
         push('.home .route', 'card');
         push('.home .latest', 'card');
@@ -393,9 +395,12 @@
     function start() {
         var CH = api.size().h;
         var first = perches().filter(function (p) { return p.kind === 'name' || p.kind === 'button'; })
-            .filter(function (p) { return api.spotOn(p, 0.95).y > CH + 34; })[0];
-        if (first) first.fx = 0.95;
-        return first || null;
+            .filter(function (p) { var t = api.spotOn(p, 0.95); return t.y > CH + 34 && !api.hides(t); })[0];
+        if (first) { first.fx = 0.95; return first; }
+        /* no free spot on the title: the ground, where it hides nothing */
+        var W = layer.clientWidth, xs = [W - 48, 48, W / 2];
+        for (var i = 0; i < xs.length; i++) if (!api.hides({ x: xs[i], y: groundY(xs[i]) })) return { kind: 'ground', x: xs[i] };
+        return null;
     }
 
     window.SiteCat({
@@ -403,6 +408,9 @@
         init: function (a) { api = a; rel = a.rel; clamp = a.clamp; bonk = a.bonk; },
         layout: function () { sizeLayers(); buildTerrain(); },
         ground: groundY,
+        /* never on the paste box, its label or the links; the title stays its playground (sitting on the letters it knocks
+           them down, and then it may stand in front of "Welcome to": the owner wants that play) */
+        keepClear: '.lab-bench-label, .lab-paste, .lab-chips-label, a[href], button:not(#home-reset), input, select, textarea',
         perches: perches,
         spot: spot,
         options: options,

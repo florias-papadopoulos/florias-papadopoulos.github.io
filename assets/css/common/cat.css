@@ -111,6 +111,9 @@ html[data-pet="dog"] .profile.home, html[data-pet="dog"] .arcade, html[data-pet=
     outline: none;
     transition: opacity 0.35s;
 }
+/* nowhere free to sit (links, buttons, form fields all around: assets/js/lab/cat-core.js keepClear): faded, and taps
+   go through it to the page */
+.cat.shy { opacity: 0.3; pointer-events: none; }
 .cat.vanish { opacity: 0; }
 /* petted too often on the home page: it ran off (cat-core.js leave), the reset button brings it back */
 .cat.away { visibility: hidden; pointer-events: none; }

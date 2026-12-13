@@ -187,3 +187,8 @@ body:has(.home3) .footer { background: transparent; }
     .hw-title { font-size: 14.5px; }
     .hw-sub { font-size: 13px; }
 }
+/* phones and touch screens: the small LinkedIn mark of a news item is easier to hit: an invisible 45 px area around it */
+@media (pointer: coarse), (max-width: 700px) {
+    .hn-in { position: relative; }
+    .hn-in::after { content: ""; position: absolute; inset: -12px; }
+}

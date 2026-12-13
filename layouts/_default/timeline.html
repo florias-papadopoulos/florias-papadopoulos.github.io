@@ -24,6 +24,15 @@
 <div class="tl-page">
     <header class="tl-intro">
         <h1 class="tl-h1"><span class="tl-h1-text">{{ .Title }}</span></h1>
+        {{- /* phones: Master and Bachelor share the "Studies" tab (site-nav.html), so each page has a switch to the other
+               (hidden from 900 px, where the sidebar has both; styles in timeline.css) */}}
+        {{- if in (slice "Master" "Bachelor") $level }}
+        <nav class="tl-switch" aria-label="Studies">
+            {{- range slice "Master" "Bachelor" }}
+            <a href="{{ printf "%s/" (lower .) | relURL }}"{{ if eq . $level }} aria-current="page"{{ end }}>{{ . }}</a>
+            {{- end }}
+        </nav>
+        {{- end }}
         {{- with .Content }}
         <div class="tl-lede">{{ . }}</div>
         {{- end }}

@@ -15,6 +15,9 @@
                            of the spot, hop: furthest jump up or down to it, again: may pick the one it sits on)
      spot(p, fx)           {x, y} to sit on p, or null for the top of p.el at fraction fx of its width
      allow(p, t)           false to leave out a spot t on p
+     keepClear             CSS selector of what the cat must never sit on (links, buttons, form fields, headings): spots
+                           that would hide one are left out, and where it has no free spot left it fades back and lets
+                           taps through to the page (class "shy", cat.css) until it moves on
      options(add, fromGround)   add(p, target, weight) more places to go
      wander()              x of a random place on the ground
      reach, climb          furthest drop from a perch to the ground (default 300), and jump up from it (default 280)
@@ -126,7 +129,21 @@
             }
             requestAnimationFrame(step);
         }
-        function startMove() { token++; moving = true; cat.classList.add('moving'); cat.classList.remove('sleep', 'groom'); }
+        function startMove() { token++; moving = true; cat.classList.add('moving'); cat.classList.remove('sleep', 'groom', 'shy'); }
+        /* would the cat with its feet at t hide something of the world's keepClear list? */
+        function hides(t) {
+            if (!world.keepClear) return false;
+            var L = layer.getBoundingClientRect(), x0 = t.x - CW / 2 + 8, x1 = t.x + CW / 2 - 8, y0 = t.y - CH + 8, y1 = t.y - 2;
+            return Array.prototype.some.call(document.querySelectorAll(world.keepClear), function (e) {
+                if (layer.contains(e)) return false;
+                var r = e.getBoundingClientRect();
+                if (!r.width || !r.height) return false;
+                var ex = r.left - L.left, ey = r.top - L.top;
+                return x1 > ex && x0 < ex + r.width && y1 > ey && y0 < ey + r.height;
+            });
+        }
+        /* nowhere free to sit: faded, and taps go through it to what is underneath */
+        function shy() { cat.classList.toggle('shy', !moving && hides(pos)); }
         function walkGround(x1, done) {
             x1 = clamp(x1, 30, layer.clientWidth - 30);
             var x0 = pos.x, dx = x1 - x0;
@@ -183,6 +200,7 @@
             moving = false;
             cat.classList.remove('moving');
             at = p;
+            shy();
             arrive(p);
         }
 
@@ -224,6 +242,7 @@
                 if (!fromGround && Math.abs(t.y - pos.y) > (p.hop || HOP)) return;   /* one hop at a time */
                 if (fromGround && pos.y - t.y > (world.climb || CLIMB) && p.kind !== 'ground') return;
                 if (world.allow && !world.allow(p, t)) return;
+                if (hides(t)) return;
                 w = w / (1 + Math.abs(t.x - pos.x) / 500);
                 if (!onScreen(t.y)) w *= 0.15;
                 opts.push({ p: p, target: target, w: w });
@@ -497,6 +516,7 @@
                 place(gx, ground(gx));
                 at = { kind: 'ground' };
             }
+            shy();
             next(1600);
         }
 
@@ -508,7 +528,7 @@
             moving: function () { return moving; },
             rel: rel, pointer: pointer, clamp: clamp, draggable: draggable, bonk: bonk,
             place: place, face: face, bat: bat, nap: nap, groom: groom, next: next, decide: decide, goTo: goTo,
-            spotOn: spotOn, fall: fall, layout: layout, reset: reset
+            spotOn: spotOn, fall: fall, layout: layout, reset: reset, hides: hides, shy: shy
         };
         if (world.init) world.init(api);
         var resizeTimer;

@@ -4,7 +4,9 @@
        Papers, PhD, Master and Bachelor has an arrow that opens the list of its projects underneath (PhD's are pages of
        their own, the others' entries on their tab) (a <details>, so it works by touch and
        without scripts; open on its own page), and each project opens its entry on that page (url#anchor, as on the home
-       page). Below 900 px a tab bar at the bottom with the five tabs, without the lists (the pages list the projects). */ -}}
+       page). Below 900 px a tab bar at the bottom without the lists (the pages list the projects), with five tabs: Master and
+       Bachelor share one tab there, "Studies" (it opens Master; both pages have a Master / Bachelor switch on phones,
+       timeline.html), since six tabs were too cramped. */ -}}
 {{- $here := .RelPermalink }}
 {{- $projects := where site.RegularPages "Section" "projects" }}
 {{- $groups := slice
@@ -42,6 +44,8 @@
             {{- end }}
         </li>
         {{- end }}
+        {{- $studies := or (eq $here ("master/" | relURL)) (eq $here ("bachelor/" | relURL)) }}
+        <li class="sn-studies"><a class="pn-tab" href="{{ "master/" | relURL }}"{{ if $studies }} aria-current="page"{{ end }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6V16c1.6 1.6 3.4 2.3 5.5 2.3s3.9-.7 5.5-2.3v-4.4M21.5 9.5v5"/></svg><span>Studies</span></a></li>
         <li><a class="pn-tab" href="{{ "cv/" | relURL }}"{{ if eq .Layout "cv" }} aria-current="page"{{ end }}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4M14 13.5h4"/></svg><span>CV</span></a></li>
     </ul>
 </nav>

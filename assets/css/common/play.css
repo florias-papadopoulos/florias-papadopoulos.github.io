@@ -211,6 +211,9 @@ html[data-mode="play"] body::before {
 body.arcade-playing::before { display: none; }
 html[data-mode="play"] .footer { background: transparent; }   /* the backdrop runs down to the bottom */
 html[data-mode="play"] .pn-tab[aria-current] { color: var(--sec); border-left-color: var(--sec); }
+/* the word of the current tab a shade darker than the section's colour, so it reads well on the bar (contrast at least
+   4.5:1 for every section, the orange is the lightest); the icon and the line keep the bright colour */
+html[data-mode="play"] .pn-tab[aria-current] span { color: color-mix(in srgb, var(--sec) 70%, #000); }
 /* behind the texts the dots fade away: a veil of the page's colour, a little larger than the text and fading out at
    its edges, so it reads as a clearing in the dots, not a box; no z-index on the blocks, so nothing new stacks */
 html[data-mode="play"] { --veil: color-mix(in srgb, var(--code-bg) 92%, transparent); }

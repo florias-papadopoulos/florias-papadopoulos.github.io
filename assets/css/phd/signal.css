@@ -339,3 +339,11 @@
     .sg-new, .sg-dropin, .sg-key.sg-shred, .sg-click .sg-pawl, .sg-reset .sg-teeth, .sg-jam, .sg-line { animation: none; }
     .sg-rot, .sg-key, .sg-jammed, .sg-line { transition: none; }
 }
+/* phones and touch screens: the speed slider and "Start again" get a hit area of 44 px for a finger, without looking
+   any bigger (the slider's track stays a thin line; "Start again" grows by padding that negative margins take back) */
+@media (pointer: coarse), (max-width: 700px) {
+    .sg-speed { height: 44px; }
+    .sg-speed::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -9px; }
+    .sg-speed::-moz-range-thumb { width: 16px; height: 16px; }
+    .sg-link.sg-again { padding: 11px 6px; margin: -11px -6px; }
+}

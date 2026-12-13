@@ -10,7 +10,12 @@ html:not([data-mode="play"]) .site-nav { display: flex; }
     html:has(.site-nav) { --pn-tab: calc(58px + env(safe-area-inset-bottom, 0px)); }
     body:has(.site-nav) { padding-bottom: var(--pn-tab); }
     .site-nav .sn-more { display: none; }                /* the pages themselves list their projects */
+    /* five tabs: Master and Bachelor as one, "Studies" (site-nav.html) */
+    .site-nav .sn-group[data-g="Master"], .site-nav .sn-group[data-g="Bachelor"] { display: none; }
 }
+@media (min-width: 900px) { .site-nav .sn-studies { display: none; } }
+.sn-studies > .pn-tab svg { color: var(--aura, #6d28d9); }
+.site-nav .sn-studies > .pn-tab[aria-current="page"] { color: var(--aura); }
 
 @media (min-width: 900px) {
     html:has(.site-nav) { --pn-w: 236px; }
