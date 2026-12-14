@@ -164,7 +164,8 @@ export class Session extends DurableObject {
         if (!m || (req.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
         const name = m[1];
         if (!sessionOk(name)) return new Response('Bad code', { status: 404 });
-        await this.load(name);
+        /* no load() here: admitting a connection needs only the attachments, and storage is read once a message
+           passes the secret check (webSocketMessage) */
         const role = url.searchParams.get('r') === 'p' ? 'p' : 'a', now = Date.now();
         /* the address, only to count connections from one place (CF-Connecting-IP is set by Cloudflare) */
         const ip = role === 'a' ? ipKey(req.headers.get('CF-Connecting-IP') || '') : '';
@@ -189,12 +190,25 @@ export class Session extends DurableObject {
         if (typeof message !== 'string' || message.length > LIMITS.msg) { ws.close(1009, 'too big'); return; }
         let msg = null;
         try { msg = JSON.parse(message); } catch (e) { /* handled as a bad message */ }
-        const att = attOf(ws), env = this.env;
+        const att = attOf(ws), env = this.env, keyOk = function (k) { return presenterKey(env, k); };
+        if (!this.st && !att.ok) {
+            /* the object has not read its storage yet and this connection has not said hello: check the join secret
+               (or presenter key) against meta and plan only, and refuse from those two keys when it fails */
+            const pre = S.fromStorage(att.name, await this.ctx.storage.get(['meta', 'plan']));
+            if (!this.st && !S.helloPasses(pre, att, msg, keyOk)) {
+                const r = S.handle(pre, att, msg, { now: Date.now(), aud: 0, mem: {}, rand: Math.random, bytes: bytes, ip: '', keyOk: keyOk });
+                if (r.att && r.att.ok) r.close = 4000;   /* cannot happen (helloPasses has the same checks), but never join here */
+                else if (r.att) ws.serializeAttachment(r.att);
+                this.deliver(r.out.filter(function (o) { return o.to === 'me'; }), ws);
+                if (r.close) ws.close(r.close, '');
+                return;
+            }
+        }
         const st = await this.load(att.name);
         /* the number of phones is only needed for a hello (it reads every attachment) */
         const aud = msg && msg.t === 'hi' && !att.ok ? this.audCount(ws) : 0;
         const r = S.handle(st, att, msg, { now: Date.now(), aud: aud, mem: this.mem, rand: Math.random, bytes: bytes,
-            ip: this.ipOf.get(att.c) || '', keyOk: function (k) { return presenterKey(env, k); } });
+            ip: this.ipOf.get(att.c) || '', keyOk: keyOk });
         if (r.att) ws.serializeAttachment(r.att);
         await this.apply(r, ws);
         if (r.close) ws.close(r.close, '');

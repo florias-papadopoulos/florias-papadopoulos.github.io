@@ -865,6 +865,15 @@ export function handle(st, att, msg, info) {
     r.att = Object.assign(att, r.att || {});
     return r;
 }
+/* Whether a first message passes the secret check of a hello: the presenter key, or for a phone a well formed token and
+   the join secret of a session that is open (the same checks as handle and hello, in the same order of meaning).
+   index.js asks this with only "meta" and "plan" read from storage, so a connection that knows a talk code but not
+   its secret is refused without the object reading everything it keeps (security review, 2026-12-14). */
+export function helloPasses(st, att, msg, keyOk) {
+    if (!msg || typeof msg !== 'object' || msg.t !== 'hi') return false;
+    if (att.r === 'p') return !!keyOk(msg.key);
+    return typeof msg.tok === 'string' && TOKEN.test(msg.tok) && st.meta.s !== 'none' && same(msg.k, joinFor(st));
+}
 /* a phone's hello: answers a result to send back when it may not join, or null after joining it (att.ok, att.id) */
 function hello(st, att, msg, info) {
     if (typeof msg.tok !== 'string' || !TOKEN.test(msg.tok)) return err('token', 4000);

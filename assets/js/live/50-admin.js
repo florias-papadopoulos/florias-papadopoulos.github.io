@@ -22,7 +22,7 @@
             if (r.status !== 200 || !r.data) { LV.clear(app).appendChild(h('p.lv-plain', { text: 'The worker did not answer (' + (r.status || 'no connection') + '). Try again later.' })); return; }
             A.list = r.data.plans || [];
             layout();
-            var want = decodeURIComponent(location.hash.slice(1)) || LV.get('live-admin-last');
+            var want = hashCode() || LV.get('live-admin-last');
             if (want && A.list.some(function (p) { return p.code === want; })) open(want);
             else if (A.list.length) open(A.list[0].code);
             else newTalk();
@@ -57,8 +57,10 @@
     }
     function leave() { return !dirty() || confirm('Leave this talk without saving the changes?'); }
     function dirty() { return A.plan && (A.fresh || JSON.stringify(A.plan) !== A.saved); }
+    /* the talk code after # in the address; a broken escape (a stray % in a pasted link) counts as none */
+    function hashCode() { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ''; } }
     window.addEventListener('hashchange', function () {
-        var want = decodeURIComponent(location.hash.slice(1));
+        var want = hashCode();
         if (A.plan && want !== A.plan.code && A.list.some(function (p) { return p.code === want; }) && leave()) open(want);
     });
     window.addEventListener('beforeunload', function (e) { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });

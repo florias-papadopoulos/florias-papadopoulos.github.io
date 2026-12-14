@@ -1078,6 +1078,46 @@ test('the site\'s limits agree with the worker', function () {
     assert.deepStrictEqual(eval(types[1]), P.TYPES);  // eslint-disable-line no-eval
 });
 
+/* index.js checks a first message against meta and plan only (helloPasses) before it reads all of storage: the check
+   must agree with handle on every hello, and a refusal must look the same from those two keys as from everything */
+test('a hello is checked from meta and plan alone', function () {
+    function only(st) { return S.fromStorage(st.meta.name, new Map([['meta', S.part(st, 'meta')], ['plan', S.part(st, 'plan')]])); }
+    const keyOk = function (k) { return P.keyOk(k, KEY); };
+    const states = [];
+    let b = setup(); states.push(b);                                   // no plan
+    b = setup(); S.setPlan(b.st, b.plan); b.phone(T1); states.push(b); // waiting, one phone
+    b = setup(); S.setPlan(b.st, b.plan); b.phone(T1); b.send(b.pres(), { t: 'start' }); b.phone(T2); states.push(b); // live
+    b = setup('pkc27.test'); S.setPlan(b.st, b.plan); b.send(b.pres(), { t: 'start' }); states.push(b); // rehearsal, live
+    let checked = 0;
+    states.forEach(function (b, si) {
+        const pre = only(b.st), join = S.joinFor(b.st);
+        const msgs = [null, 'x', { t: 'vote' }, { t: 'hi' }, { t: 'hi', tok: 'short', k: join }, { t: 'hi', tok: T3 },
+            { t: 'hi', tok: T3, k: join }, { t: 'hi', tok: T1, k: join }, { t: 'hi', tok: T3, k: join + 'x' },
+            { t: 'hi', tok: T3, k: b.plan.join }, { t: 'hi', tok: T3, k: b.plan.tjoin }, { t: 'hi', tok: T3, k: '' }];
+        const atts = msgs.map(function (m) { return [{ r: 'a', ok: false, name: b.st.meta.name }, m]; })
+            .concat([[{ r: 'p', ok: false }, { t: 'hi', key: KEY }], [{ r: 'p', ok: false }, { t: 'hi', key: 'Wrong' + KEY.slice(5) }], [{ r: 'p', ok: false }, { t: 'nick' }]]);
+        atts.forEach(function (x, i) {
+            const att = x[0], msg = x[1], info = function () { return { now: b.now, aud: 0, mem: {}, rand: seq(3), bytes: rnd, ip: '', keyOk: keyOk }; };
+            const cut = S.handle(only(b.st), Object.assign({}, att), msg, info());
+            const real = S.handle(JSON.parse(JSON.stringify(b.st)), Object.assign({}, att), msg, info());
+            const pass = S.helloPasses(pre, att, msg, keyOk), joined = !!(real.att && real.att.ok);
+            assert.strictEqual(pass, joined, 'state ' + si + ', message ' + i);
+            if (!pass) {
+                assert.deepStrictEqual(mine(cut), mine(real), 'same answer, state ' + si + ', message ' + i);
+                assert.strictEqual(cut.close, real.close, 'same close, state ' + si + ', message ' + i);
+            }
+            checked++;
+        });
+    });
+    assert.ok(checked > 50);
+    /* index.js no longer loads storage when a connection opens, and gates on helloPasses before load() */
+    const idx = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src/index.js'), 'utf8');
+    const fetchBody = idx.slice(idx.indexOf('async fetch(req)'), idx.indexOf('async webSocketMessage'));
+    assert.ok(fetchBody.indexOf('this.load(') < 0, 'fetch does not load');
+    const wsm = idx.slice(idx.indexOf('async webSocketMessage'), idx.indexOf('async webSocketClose'));
+    assert.ok(wsm.indexOf('helloPasses') >= 0 && wsm.indexOf('helloPasses') < wsm.indexOf('this.load('), 'the gate comes before load');
+});
+
 /* ---------- the relay of a two-phone Signal demo: removed (2026-11-13) ---------- */
 test('the relay is gone, and its class is deleted by a migration', function () {
     const top = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
