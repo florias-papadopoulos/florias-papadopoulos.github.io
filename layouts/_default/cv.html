@@ -25,7 +25,7 @@
         </div>
         <img class="cv-photo" src="{{ "img/florias-papadopoulos-cv.webp" | relURL }}" width="240" height="240" alt="Florias Papadopoulos">
     </header>
-    {{- range site.Data.cv.sections }}
+    {{- range hugo.Data.cv.sections }}
     <section class="cv-sec">
         <h2><span class="cv-bar" aria-hidden="true"></span><span>{{ .title }}</span></h2>
         {{- range .entries }}

@@ -24,7 +24,7 @@
 {{- with findRE `\d{4}` .Params.context 1 }}{{ $paper = merge $paper (dict "datePublished" (index . 0)) }}{{ end }}
 {{- with .Params.venue }}{{ $paper = merge $paper (dict "isPartOf" (dict "@type" "CreativeWork" "name" .)) }}{{ end }}
 {{- with .Params.abstract }}{{ $paper = merge $paper (dict "abstract" (. | $.Page.RenderString | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace)) }}{{ end }}
-{{- with .Params.keywords }}{{ $paper = merge $paper (dict "keywords" (delimit . ", ")) }}{{ end }}
+{{- with .Keywords }}{{ $paper = merge $paper (dict "keywords" (delimit . ", ")) }}{{ end }}
 {{- with .Params.preview }}{{ $paper = merge $paper (dict "image" (. | absURL)) }}{{ end }}
 {{- with .Params.externalUrl }}
 {{- $paper = merge $paper (dict "url" .) }}
