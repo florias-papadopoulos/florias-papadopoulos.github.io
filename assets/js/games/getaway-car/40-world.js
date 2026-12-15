@@ -1,7 +1,7 @@
 
     /* ---------- drawing the world: ground, road and lights, only what is on screen ---------- */
     /* The world is drawn under one transform: a world point (x, y) is drawn at (x, -y), so "up" on screen is ahead. */
-    var CARY = 0.72;                                       /* the car sits this far down the screen */
+    var CARY = 0.72;                                       /* the car sits this far down the screen (lower on a phone held sideways, fit()) */
     var camX = 0, camY = START, K = 1, OX = 0, OY = 0;     /* camera, device pixels per world unit, where world (0, 0) lands */
     var vb = 0, vt = 0, vl = 0, vr = 0, dawn = 0, shakeT = 0;   /* the visible world, how far the sunrise is */
     var ST = 16, EN = 0, EY = new Float32Array(200), EL = new Float32Array(200), ER = new Float32Array(200),

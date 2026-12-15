@@ -3,10 +3,11 @@
     var back = null, curt = null, front = null, crowd = null;   /* sheets drawn once per era and size */
     var feetY = 0, hudX = 0, hudW = 0, baseCol = '#5a5262';
     function fit(s) {
-        W = Math.max(240, s.w); H = Math.max(320, s.h);
+        W = Math.max(240, s.w); H = Math.max(200, s.h);
         dpr = Math.min(2, window.devicePixelRatio || 1);
-        wide = W >= 700 && W > H * 1.1;
-        stageH = Math.round(wide ? H * 0.46 : clamp(H * 0.34, 170, 340));
+        wide = W > H * 1.1 && (W >= 700 || H < 420);         /* a laptop, or any phone held sideways */
+        /* a phone held sideways (wide and short): a lower stage, so two rows of cards still fit under it */
+        stageH = Math.round(wide ? H * (H < 420 ? 0.34 : 0.46) : clamp(H * 0.34, 170, 340));
         valH = Math.round(stageH * 0.2); floorY = Math.round(stageH * 0.72); crowdH = Math.round(stageH * 0.16);
         pillar = Math.round(clamp(W * 0.02, 6, 22));
         feetY = floorY + stageH * 0.07;

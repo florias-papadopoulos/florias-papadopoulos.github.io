@@ -123,15 +123,29 @@
         if (state !== 'over') { score = scoreNow(); if (score !== shown) { shown = score; api.score(score); } }
     }
     function fit(s) {
-        W = s.w; H = s.h; dpr = Math.min(2, window.devicePixelRatio || 1);
+        W = s.w; H = s.h; dpr = Math.min(maxDpr, window.devicePixelRatio || 1);
         /* the zoom gives every difficulty about the same time to see the road ahead: 1.3 s or more at top speed on a
-           small phone (375 x 667) */
-        zoom = clamp(Math.min(W / 460, H / 720), 0.6, 1.3) * clamp(Math.pow(370 / L.top, 0.6), 0.9, 1.12);
+           small phone (375 x 667). A phone held sideways (wide and short) zooms out further and drives lower on the
+           screen, so it sees about as much road ahead as upright. */
+        var side = W > H && H < 420;
+        CARY = side ? 0.8 : 0.72;
+        zoom = clamp(Math.min(W / 460, H / 720), side ? 0.45 : 0.6, 1.3) * clamp(Math.pow(370 / L.top, 0.6), 0.9, 1.12);
         cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
         cv.style.width = W + 'px'; cv.style.height = H + 'px';
         dawnGrad = g.createLinearGradient(0, 0, 0, H * 0.7);
         dawnGrad.addColorStop(0, 'rgba(255,150,96,.55)'); dawnGrad.addColorStop(0.45, 'rgba(255,186,140,.2)'); dawnGrad.addColorStop(1, 'rgba(255,200,160,0)');
         draw();
+    }
+
+    /* a slow phone: when more than 2 frames in 10 come late (under about 38 per second) for 2 seconds of driving, the
+       canvas is drawn at a lower pixel ratio (2, then 1.5, then 1), which keeps the drive smooth */
+    var maxDpr = 2, paceT = 0, paceN = 0, paceSlow = 0;
+    function pace(dt) {
+        if (state !== 'run' || dt > 0.2 || dpr <= 1) return;
+        paceT += dt; paceN++; if (dt > 0.026) paceSlow++;
+        if (paceT < 2) return;
+        if (paceSlow > paceN * 0.2) { maxDpr = Math.max(1, dpr - 0.5); fit(api.size()); }
+        paceT = paceN = paceSlow = 0;
     }
 
     buildRoad(); placeThings(); buildScenery(); initCrew();
@@ -140,5 +154,5 @@
     api.onResize(fit);
     fit(api.size());
     api.score(0);
-    stopLoop = api.loop(function (dt) { update(Math.min(dt, 0.05)); if (state !== 'over') draw(); });
+    stopLoop = api.loop(function (dt) { pace(dt); update(Math.min(dt, 0.05)); if (state !== 'over') draw(); });
 });

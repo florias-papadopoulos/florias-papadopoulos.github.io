@@ -18,7 +18,7 @@ and can brake. Hard turns slide, a held slide gives a boost. A full film strip (
 | `50-car.js` | effect pools (particles, floating words, tyre marks), the car's physics (`driveCar()`: steering, slide, boost, walls), `scoreNow()`, touching things (`touch()`, `hitThings()`: pickups, bumps, near misses) |
 | `60-chase.js` | bridge traffic (`driveTraffic()`: rows that always leave a lane free), the paparazzi (`driveCrew()`: hunt and rest rounds, sideways placing, camera flashes), the exposure meter, `slipNearest()`, `loseSight()` |
 | `70-draw.js` | tyre marks, things, headlights, the pet at the wheel (`drawPet()`, cat or dog), vehicles, particles, the display (`drawHud()`: way to the border, film strip, clock, floating words), `draw()` |
-| `90-loop.js` | controls (keys, touch halves), the two endings (`reachBorder()`, `finish()` with `api.end`), `update()`, the camera, `fit()`, the start, and the end of the game function |
+| `90-loop.js` | controls (keys, touch halves), the two endings (`reachBorder()`, `finish()` with `api.end`), `update()`, the camera, `fit()`, `pace()` (a lower pixel ratio on a phone that cannot keep up), the start, and the end of the game function |
 
 Check the syntax of the whole, joined:
 

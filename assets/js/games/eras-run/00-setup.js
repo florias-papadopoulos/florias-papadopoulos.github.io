@@ -170,6 +170,12 @@ Arcade.register('eras-run', function (api) {
         dpr = Math.min(2, window.devicePixelRatio || 1);
         HOR = Math.round(H * 0.3); GY = Math.round(H * 0.8);
         S0 = Math.min(W * 0.27, (GY - HOR) * 0.36);
+        /* a phone held sideways (wide and short): the horizon just under the display band and the pet lower, with steeper
+           lanes, so the catwalk, the pet and what comes are not tiny */
+        if (W > H && H < 420) {
+            HOR = Math.max(HUD_H + 4, Math.round(H * 0.24)); GY = Math.round(H * 0.87);
+            S0 = Math.min(W * 0.27, (GY - HOR) * 0.46);
+        }
         CX = W / 2;
         zNear = D * (GY - HOR) / (H - HOR) - D - 0.25;       /* where the floor leaves the bottom of the screen */
         hudW = Math.min(W, 460); hudX = Math.round((W - hudW) / 2);
