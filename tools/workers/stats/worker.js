@@ -119,7 +119,16 @@ const BOARDS = new Map([
     /* ver 2 (2026-11-21): all twelve tracks were made longer, so older times cannot be compared */
     ['kitty-kart', { lower: true, min: 25, max: 3600, dec: 1, tracks: KK_TRACKS, ver: 2 }],
     /* 6 / 8 / 10 rooms, 100 (150) each plus 3 per second left: at most about 2760 / 2780 / 3515 */
-    ['crypto-heist', { max: 6000 }]
+    ['crypto-heist', { max: 6000 }],
+    /* endless, but the time per change shrinks to a floor: (100 + up to 100 for time left) x the streak (up to x5), so
+       at most 1000 a change; a very good run is about 50000 / 30000 / 20000 (60 / 40 / 28 changes) */
+    ['quick-change', { max: { easy: 150000, normal: 90000, hard: 60000 } }],
+    /* endless: about 112 / 165 / 241 points a second at top speed and the top multiplier; a very good run is about
+       20000 / 25000 / 30000, a bot that never gets hit makes 54000 / 82000 / 123000 in 10 minutes */
+    ['eras-run', { max: { easy: 150000, normal: 250000, hard: 350000 } }],
+    /* the same seeded road every run: 3000 for the distance, every star and item, 60 s of sliding, 30 near misses and the
+       full finish bonus 6000 make the exact best, 16460 / 18840 / 21120 */
+    ['getaway-car', { max: { easy: 16500, normal: 18900, hard: 21200 } }]
 ]);
 const LEVELS = ['easy', 'normal', 'hard'];
 /* Games that can be liked: all of the leaderboard ones and the two-player games */

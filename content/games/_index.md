@@ -6,7 +6,8 @@ dogIntro: "Testing the limits of Claude, one dog game at a time."
 layout: arcade
 # Each game is assets/js/games/<id>.js, or for a big one a folder assets/js/games/<id>/ of parts (loaded only when opened;
 # new games over about 600 lines are written as such a folder, see assets/js/games/README.md). group: complex, two or simple (the three tabs of the page:
-# Best, 2 Player, More; Best opens first).
+# Best, 2 Player, More; Best opens first). Quick Change, Getaway Car and Eras Run are fan games for Taylor Swift fans:
+# song and album titles only, no lyrics, no music, no photos, own drawings.
 # levels: true shows the Easy/Normal/Hard picker while playing (the game reads it with api.level()).
 # script: <file> runs a game from another game's file (assets/js/games/<file>.js registers both ids).
 # dogTitle, dogDesc, dogEmoji: the name, text and icon shown instead when a dog is chosen (html[data-pet="dog"]); default the cat ones.
@@ -41,4 +42,7 @@ games:
   - { id: yarn-smash,     title: "Yarn Smash",          emoji: "🪟", desc: "Sky isles, crystal caves, a clockwork tower: smash the glass with yarn.", dogTitle: "Bone Smash", dogDesc: "Sky isles, crystal caves, a clockwork tower: smash the glass with tennis balls.", group: complex, levels: true }
   - { id: garden-defender, title: "Garden Defender",    emoji: "🐞", desc: "Keep the bugs, snails and wind up mice out with a water pistol while the garden keeps changing, and grab the power ups they drop.", group: complex, levels: true,
       tracks: [{ id: tour, name: "Garden Tour" }] }
+  - { id: quick-change,   title: "Quick Change",        emoji: "👗", desc: "Backstage between two eras: dress the cat in the right outfit before the curtain goes up.", dogDesc: "Backstage between two eras: dress the dog in the right outfit before the curtain goes up.", group: simple, levels: true }
+  - { id: getaway-car,    title: "Getaway Car",         emoji: "🚗", desc: "Drive out of the night city with the cameras on your tail, drift the corners and reach the border.", group: simple, levels: true }
+  - { id: eras-run,       title: "Eras Run",            emoji: "✨", desc: "Run the catwalk from era to era, dodge what each one throws at you and bead 13 for a bracelet.", group: simple, levels: true }
 ---
